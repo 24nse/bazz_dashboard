@@ -1,62 +1,37 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
-
-import '../features/inventory/data/models/product_model.dart';
-import '../features/inventory/presentation/providers/inventory_providers.dart';
+import '../features/inventory/data/repositories/inventory_repository.dart';
 import '../services/firebase_service.dart';
 
-/// The Add / Edit Product Page in Jaspr for Matjar Nabdh Vendor Dashboard.
-/// Strictly integrates with the flat NoSQL Firestore schema for root collection 'products'.
+/// Local preview only until the operator write contract is approved.
 class AddProductPage extends StatefulComponent {
-  const AddProductPage({super.key});
+  const AddProductPage({this.productId, super.key});
+
+  final String? productId;
 
   @override
   State<AddProductPage> createState() => _AddProductPageState();
 }
 
 class _AddProductPageState extends State<AddProductPage> {
-  // --- Exact Firestore Schema State (Root collection 'products') ---
-  String storeId = 'store_01';
-  String vendorId = 'vendor_01';
-  String topTab = 'women'; // Main Department ('women', 'men', 'kids')
-  String categoryId = 'women_dresses'; // Sub-category
-  String title = 'فستان سهرة كريب راقي';
-  String description =
-      'فستان سهرة نسائي مصمم من خامة الكريب الفاخرة بقصة أنيقة ومريحة، ملائم للمناسبات الرسمية والاحتفالات.';
-  String thumbnail =
-      'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500';
-  String galleryImage1 =
-      'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=500';
-  String price = '299';
-  String salePrice = '239';
-  String saleLabel = 'خصم 20%';
-  String stock = '25';
-  double rating = 0.0;
-  int reviewsCount = 0;
+  String storeId = '';
+  String vendorId = '';
+  String topTab = 'women';
+  String categoryId = 'women_dresses';
+  String title = '';
+  String description = '';
+  String thumbnail = '';
+  String galleryImage1 = '';
+  String price = '';
+  String salePrice = '';
+  String saleLabel = '';
+  String stock = '';
   bool isFeatured = false;
   bool isActive = true;
-
-  // Root collection - strictly lowercase 'products' as per new schema
-  String targetCollection = 'products';
-
-  // Submission & Validation state
   bool isLoading = false;
-  bool isSaved = false;
-  String? savedDocId;
-  String? errorMessage;
-  String? errorCode;
-  List<String> validationErrors = [];
-  bool showConfigModal = false;
-
-  // Collection existence check
-  bool isCheckingCollection = false;
-  bool? collectionAlreadyExists;
-
-  // Firebase Config state for modal
-  String configApiKey = '';
-  String configProjectId = 'lipsak';
-  String configAuthDomain = 'lipsak.firebaseapp.com';
+  String? loadError;
+  static const targetCollection = FirebaseService.products;
 
   // --- Department Tabs & Sub-categories (Context-First) ---
   static const Map<String, String> departmentOptions = {
@@ -91,24 +66,39 @@ class _AddProductPageState extends State<AddProductPage> {
   @override
   void initState() {
     super.initState();
-    _loadFirebaseConfig();
-    _checkTargetCollection();
+    final id = component.productId;
+    if (id != null) {
+      isLoading = true;
+      _loadProduct(id);
+    }
   }
 
-  void _loadFirebaseConfig() {
-    final cfg = FirebaseService.getConfig();
-    configProjectId = cfg['projectId']?.toString() ?? 'lipsak';
-    configApiKey = cfg['apiKey']?.toString() ?? '';
-    configAuthDomain = cfg['authDomain']?.toString() ?? '$configProjectId.firebaseapp.com';
-  }
-
-  Future<void> _checkTargetCollection() async {
-    setState(() => isCheckingCollection = true);
-    final res = await FirebaseService.checkCollection(targetCollection);
-    setState(() {
-      isCheckingCollection = false;
-      collectionAlreadyExists = res['exists'] == true;
-    });
+  Future<void> _loadProduct(String id) async {
+    try {
+      final product = await context.read(inventoryRepositoryProvider).getProductById(id);
+      if (!mounted) return;
+      if (product == null) {
+        loadError = 'المنتج غير موجود';
+      } else {
+        title = product.title;
+        description = product.description;
+        thumbnail = product.thumbnail;
+        galleryImage1 = product.images.where((image) => image != thumbnail).firstOrNull ?? '';
+        storeId = product.storeId;
+        vendorId = product.vendorId;
+        topTab = product.topTab;
+        categoryId = product.categoryId;
+        price = product.price.toString();
+        salePrice = product.salePrice.toString();
+        saleLabel = product.saleLabel;
+        stock = product.stock.toString();
+        isActive = product.isActive;
+        isFeatured = product.isFeatured;
+      }
+    } catch (_) {
+      loadError = 'تعذر تحميل المنتج';
+    }
+    if (mounted) setState(() => isLoading = false);
   }
 
   void _onDepartmentChanged(String newDept) {
@@ -132,137 +122,15 @@ class _AddProductPageState extends State<AddProductPage> {
     }
   }
 
-  List<String> _validateInputs() {
-    final errors = <String>[];
-    if (title.trim().isEmpty) errors.add('اسم المنتج (title) حقل إجباري.');
-    if (storeId.trim().isEmpty) errors.add('معرف المتجر (storeId) حقل إجباري.');
-    if (vendorId.trim().isEmpty) errors.add('معرف التاجر (vendorId) حقل إجباري.');
-    if (topTab.trim().isEmpty) errors.add('القسم الرئيسي (topTab) حقل إجباري.');
-    if (categoryId.trim().isEmpty) errors.add('التصنيف الفرعي (categoryId) حقل إجباري.');
-    if (thumbnail.trim().isEmpty) errors.add('رابط صورة المنتج الرئيسية (thumbnail) إجباري.');
-
-    final p = double.tryParse(price);
-    if (p == null || p <= 0) {
-      errors.add('السعر الأصلي (price) يجب أن يكون رقماً أكبر من صفر.');
-    }
-
-    final s = int.tryParse(stock);
-    if (s == null || s < 0) {
-      errors.add('الكمية بالمخزون (stock) يجب أن تكون 0 أو رقماً صحيحاً موجباً.');
-    }
-
-    final sp = double.tryParse(salePrice);
-    if (sp != null && sp > 0 && p != null && sp >= p) {
-      errors.add('سعر البيع المخفض (salePrice) يجب أن يكون أقل من السعر الأساسي (price).');
-    }
-
-    return errors;
-  }
-
-  void _resetForm() {
-    setState(() {
-      isSaved = false;
-      savedDocId = null;
-      errorMessage = null;
-      errorCode = null;
-      validationErrors = [];
-      title = '';
-      description = '';
-      price = '';
-      salePrice = '';
-      saleLabel = '';
-      stock = '0';
-      thumbnail = '';
-      galleryImage1 = '';
-    });
-  }
-
-  Future<void> _saveProduct({bool publish = true}) async {
-    // Validate inputs
-    final errors = _validateInputs();
-    if (errors.isNotEmpty) {
-      setState(() {
-        validationErrors = errors;
-        errorMessage = 'يرجى مراجعة الحقول المطلوبة والتأكد من صحتها قبل الحفظ.';
-      });
-      return;
-    }
-
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-      errorCode = null;
-      validationErrors = [];
-      isSaved = false;
-      savedDocId = null;
-      isActive = publish;
-    });
-
-    final p = double.tryParse(price) ?? 0.0;
-    final sp = double.tryParse(salePrice) ?? 0.0;
-    final s = int.tryParse(stock) ?? 0;
-
-    final galleryList = <String>[];
-    if (thumbnail.trim().isNotEmpty) galleryList.add(thumbnail.trim());
-    if (galleryImage1.trim().isNotEmpty) galleryList.add(galleryImage1.trim());
-
-    final productModel = ProductModel(
-      storeId: storeId.trim(),
-      vendorId: vendorId.trim(),
-      categoryId: categoryId.trim(),
-      topTab: topTab.trim(),
-      title: title.trim(),
-      description: description.trim(),
-      thumbnail: thumbnail.trim(),
-      images: galleryList,
-      price: p,
-      salePrice: sp,
-      saleLabel: saleLabel.trim(),
-      stock: s,
-      rating: rating,
-      reviewsCount: reviewsCount,
-      isFeatured: isFeatured,
-      isActive: publish,
-    );
-
-    // Save strictly to Firestore 'products' root collection
-    final payload = productModel.toFirestore();
-    payload['collectionName'] = targetCollection;
-
-    final result = await FirebaseService.addProduct(payload);
-
-    if (result['success'] == true) {
-      context.read(productsNotifierProvider.notifier).refresh();
-    }
-
-    setState(() {
-      isLoading = false;
-      if (result['success'] == true) {
-        isSaved = true;
-        savedDocId = result['id']?.toString() ?? 'new_doc';
-        collectionAlreadyExists = true;
-      } else {
-        errorMessage = result['error']?.toString() ?? 'فشل الاتصال بقاعدة بيانات Firebase';
-        errorCode = result['code']?.toString();
-      }
-    });
-  }
-
-  void _saveConfig() {
-    FirebaseService.setConfig({
-      'apiKey': configApiKey,
-      'projectId': configProjectId,
-      'authDomain': configAuthDomain,
-      'storageBucket': '$configProjectId.appspot.com',
-    });
-    setState(() {
-      showConfigModal = false;
-    });
-    _checkTargetCollection();
-  }
-
   @override
   Component build(BuildContext context) {
+    if (isLoading || loadError != null) {
+      return main_(classes: 'p-space-xl', [
+        p([Component.text(loadError ?? 'جارٍ تحميل المنتج...')]),
+        a(href: './products', classes: 'text-primary', [Component.text('العودة للمنتجات')]),
+      ]);
+    }
+    final pageTitle = component.productId == null ? 'إضافة منتج جديد' : 'معاينة المنتج · ${component.productId}';
     final currentSubCategories = subCategoriesByDept[topTab] ?? [];
 
     return main_(
@@ -275,7 +143,7 @@ class _AddProductPageState extends State<AddProductPage> {
             div(classes: 'flex items-center gap-2 text-outline text-body-sm font-label-md', [
               a(
                 classes: 'hover:text-primary transition-colors flex items-center gap-1',
-                href: '/',
+                href: './',
                 [
                   span(classes: 'material-symbols-outlined text-[16px]', [Component.text('home')]),
                   Component.text('الرئيسية'),
@@ -284,26 +152,26 @@ class _AddProductPageState extends State<AddProductPage> {
               span(classes: 'material-symbols-outlined text-[14px]', [Component.text('chevron_left')]),
               a(
                 classes: 'hover:text-primary transition-colors',
-                href: '/products',
+                href: './products',
                 [Component.text('المنتجات والمخزون')],
               ),
               span(classes: 'material-symbols-outlined text-[14px]', [Component.text('chevron_left')]),
-              span(classes: 'text-primary font-bold', [Component.text('إضافة منتج جديد')]),
+              span(classes: 'text-primary font-bold', [Component.text(pageTitle)]),
             ]),
             h1(classes: 'font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-2.5', [
               div(classes: 'w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center', [
                 span(classes: 'material-symbols-outlined text-[22px]', [Component.text('add_box')]),
               ]),
-              Component.text('إضافة منتج جديد (Root Collection: $targetCollection)'),
+              Component.text('$pageTitle (Root Collection: $targetCollection)'),
             ]),
           ]),
 
           // Top Action Buttons
-          div(classes: 'flex items-center gap-3', [
+          div(classes: 'flex flex-wrap items-center gap-3', [
             a(
               classes:
                   'px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all flex items-center gap-2',
-              href: '/products',
+              href: './products',
               [
                 span(classes: 'material-symbols-outlined text-[18px]', [Component.text('arrow_forward')]),
                 Component.text('العودة للمنتجات'),
@@ -312,8 +180,7 @@ class _AddProductPageState extends State<AddProductPage> {
             button(
               classes:
                   'px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer',
-              disabled: isLoading,
-              events: {'click': (e) => _saveProduct(publish: false)},
+              disabled: true,
               [
                 span(classes: 'material-symbols-outlined text-[18px]', [Component.text('drafts')]),
                 Component.text('حفظ كمسودة غير نشطة'),
@@ -322,144 +189,18 @@ class _AddProductPageState extends State<AddProductPage> {
             button(
               classes:
                   'px-6 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-md shadow-primary/20 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-60 cursor-pointer',
-              disabled: isLoading,
-              events: {'click': (e) => _saveProduct(publish: true)},
+              disabled: true,
               [
-                if (isLoading)
-                  span(classes: 'w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin', [])
-                else
-                  span(classes: 'material-symbols-outlined text-[20px]', [Component.text('cloud_done')]),
-                Component.text(isLoading ? 'جارٍ الحفظ في Firestore...' : 'حفظ ونشر المنتج في Firestore'),
+                span(classes: 'material-symbols-outlined text-[20px]', [Component.text('cloud_done')]),
+                Component.text('حفظ ونشر المنتج في Firestore'),
               ],
             ),
           ]),
         ]),
 
-        // Validation Errors Banner
-        if (validationErrors.isNotEmpty)
-          div(
-            classes:
-                'p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl text-amber-950 shadow-sm animate-fade-in space-y-2',
-            [
-              div(classes: 'flex items-center gap-2 font-bold text-sm text-amber-900', [
-                span(classes: 'material-symbols-outlined text-[20px] text-amber-600', [Component.text('warning')]),
-                Component.text('تنبيه: تعذر إرسال النموذج بسبب الأخطاء التالية:'),
-              ]),
-              ul(classes: 'list-disc list-inside text-xs space-y-1 text-amber-900 pr-4', [
-                for (final err in validationErrors) li([Component.text(err)]),
-              ]),
-            ],
-          ),
-
-        // Pre-addition status: Collection notice
-        if (collectionAlreadyExists == false && !isSaved)
-          div(
-            classes:
-                'p-4 bg-sky-50 border-2 border-sky-300 rounded-2xl flex items-center justify-between text-sky-950 shadow-sm animate-fade-in',
-            [
-              div(classes: 'flex items-center gap-3', [
-                div(classes: 'w-10 h-10 rounded-xl bg-sky-100 flex items-center justify-center text-sky-700 shrink-0', [
-                  span(classes: 'material-symbols-outlined text-2xl', [Component.text('info')]),
-                ]),
-                div([
-                  p(classes: 'font-bold font-label-md text-sky-950', [
-                    Component.text('المجموعة المستهدفة: /$targetCollection في مشروع $configProjectId'),
-                  ]),
-                  p(classes: 'text-xs text-sky-800 mt-0.5', [
-                    Component.text('ستُنشأ المستندات طبقاً للهيكل المسطح NoSQL المتفق عليه فور ضغط حفظ.'),
-                  ]),
-                ]),
-              ]),
-              span(classes: 'text-xs font-mono bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-lg shrink-0', [
-                Component.text('Root Collection: products'),
-              ]),
-            ],
-          ),
-
-        // Success Notification Banner
-        if (isSaved)
-          div(
-            classes:
-                'p-5 bg-emerald-50 border-2 border-emerald-400 rounded-2xl flex flex-wrap items-center justify-between gap-4 text-emerald-950 shadow-md animate-fade-in',
-            [
-              div(classes: 'flex items-center gap-3.5', [
-                div(classes: 'w-11 h-11 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 shadow-sm', [
-                  span(classes: 'material-symbols-outlined text-2xl', [Component.text('check_circle')]),
-                ]),
-                div([
-                  h3(classes: 'font-bold text-base text-emerald-950 flex items-center gap-2', [
-                    Component.text('✅ تم حفظ المنتج بنجاح في مجموعة /$targetCollection بمشروع $configProjectId!'),
-                  ]),
-                  div(classes: 'text-xs text-emerald-800 mt-1 flex flex-wrap items-center gap-3', [
-                    span([
-                      Component.text('معرف المستند (ID): '),
-                      code(classes: 'bg-emerald-100 px-2 py-0.5 rounded font-mono text-[11px] font-bold text-emerald-900', [
-                        Component.text(savedDocId ?? 'new_doc'),
-                      ]),
-                    ]),
-                    span([Component.text('القسم: '), strong([Component.text(topTab)])]),
-                    span([Component.text('التصنيف: '), strong([Component.text(categoryId)])]),
-                    span([Component.text('السعر: '), strong([Component.text('$price ر.س')])]),
-                    if (salePrice.isNotEmpty && salePrice != '0')
-                      span([Component.text('سعر التخفيض: '), strong([Component.text('$salePrice ر.س')])]),
-                  ]),
-                ]),
-              ]),
-              div(classes: 'flex items-center gap-2.5', [
-                button(
-                  classes: 'px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer',
-                  events: {'click': (e) => _resetForm()},
-                  [
-                    span(classes: 'material-symbols-outlined text-[16px]', [Component.text('add')]),
-                    Component.text('إضافة منتج آخر'),
-                  ],
-                ),
-                a(
-                  classes: 'px-4 py-2 bg-white hover:bg-emerald-100/60 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5',
-                  href: '/products',
-                  [
-                    span(classes: 'material-symbols-outlined text-[16px]', [Component.text('inventory_2')]),
-                    Component.text('عرض في قائمة المنتجات'),
-                  ],
-                ),
-                button(
-                  classes: 'text-emerald-700 hover:text-emerald-900 p-1 cursor-pointer',
-                  events: {'click': (e) => setState(() => isSaved = false)},
-                  [span(classes: 'material-symbols-outlined text-[20px]', [Component.text('close')])],
-                ),
-              ]),
-            ],
-          ),
-
-        // Error Banner
-        if (errorMessage != null && validationErrors.isEmpty)
-          div(
-            classes:
-                'p-5 bg-red-50 border-2 border-red-300 rounded-2xl space-y-3 text-red-950 shadow-md animate-fade-in',
-            [
-              div(classes: 'flex items-start justify-between gap-3', [
-                div(classes: 'flex items-start gap-3', [
-                  div(classes: 'w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-red-600 shrink-0 mt-0.5', [
-                    span(classes: 'material-symbols-outlined text-2xl', [Component.text('error')]),
-                  ]),
-                  div([
-                    h3(classes: 'font-bold text-base text-red-950', [
-                      Component.text('تعذر حفظ المنتج في Firestore (مجموعة $targetCollection)'),
-                    ]),
-                    p(classes: 'text-xs text-red-800 font-mono mt-1 bg-red-100/70 p-2 rounded-lg', [
-                      Component.text('رسالة الخطأ: $errorMessage'),
-                      if (errorCode != null) Component.text(' (Code: $errorCode)'),
-                    ]),
-                  ]),
-                ]),
-                button(
-                  classes: 'text-red-700 hover:text-red-900 p-1 cursor-pointer',
-                  events: {'click': (e) => setState(() => errorMessage = null)},
-                  [span(classes: 'material-symbols-outlined text-[20px]', [Component.text('close')])],
-                ),
-              ]),
-            ],
-          ),
+        p(classes: 'text-outline text-body-sm', [
+          Component.text('معاينة فقط · الحفظ والنشر غير متاحين. لا تُحفظ التغييرات بعد تحديث الصفحة.'),
+        ]),
 
         // Main Two-Column Layout (Form Body)
         div(classes: 'grid grid-cols-1 lg:grid-cols-3 gap-space-xl items-start', [
@@ -489,7 +230,7 @@ class _AddProductPageState extends State<AddProductPage> {
                           'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                       type: InputType.text,
                       value: title,
-                      events: {'input': (e) => title = (e.target as dynamic).value?.toString() ?? ''},
+                      onInput: (String value) => title = value,
                       attributes: {'placeholder': 'أدخل اسم المنتج باللغة العربية'},
                     ),
                   ]),
@@ -503,7 +244,7 @@ class _AddProductPageState extends State<AddProductPage> {
                       id: 'input-description',
                       classes:
                           'w-full p-3.5 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
-                      events: {'input': (e) => description = (e.target as dynamic).value?.toString() ?? ''},
+                      onInput: (String value) => description = value,
                       attributes: {
                         'rows': '3',
                         'placeholder': 'اكتب وصفاً جذاباً يشمل تفاصيل الخامة، مميزات الاستخدام...',
@@ -543,10 +284,10 @@ class _AddProductPageState extends State<AddProductPage> {
                             'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-price-sm text-price-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                         type: InputType.number,
                         value: price,
-                        events: {'input': (e) {
-                          price = (e.target as dynamic).value?.toString() ?? '';
+                        onInput: (num value) {
+                          price = value.isFinite ? value.toString() : '';
                           _recalcSaleLabel();
-                        }},
+                        },
                         attributes: {'placeholder': '299', 'step': '0.5'},
                       ),
                       span(
@@ -569,10 +310,10 @@ class _AddProductPageState extends State<AddProductPage> {
                             'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-emerald-700 font-price-sm text-price-sm font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                         type: InputType.number,
                         value: salePrice,
-                        events: {'input': (e) {
-                          salePrice = (e.target as dynamic).value?.toString() ?? '';
+                        onInput: (num value) {
+                          salePrice = value.isFinite ? value.toString() : '';
                           _recalcSaleLabel();
-                        }},
+                        },
                         attributes: {'placeholder': '239', 'step': '0.5'},
                       ),
                       span(
@@ -594,7 +335,7 @@ class _AddProductPageState extends State<AddProductPage> {
                           'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                       type: InputType.text,
                       value: saleLabel,
-                      events: {'input': (e) => saleLabel = (e.target as dynamic).value?.toString() ?? ''},
+                      onInput: (String value) => saleLabel = value,
                       attributes: {'placeholder': 'e.g. خصم 20%'},
                     ),
                   ]),
@@ -628,7 +369,7 @@ class _AddProductPageState extends State<AddProductPage> {
                         'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-mono text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                     type: InputType.text,
                     value: thumbnail,
-                    events: {'input': (e) => setState(() => thumbnail = (e.target as dynamic).value?.toString() ?? '')},
+                    onInput: (String value) => setState(() => thumbnail = value),
                     attributes: {
                       'dir': 'ltr',
                       'placeholder': 'https://example.com/thumbnail.png',
@@ -647,7 +388,7 @@ class _AddProductPageState extends State<AddProductPage> {
                         'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-mono text-xs focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                     type: InputType.text,
                     value: galleryImage1,
-                    events: {'input': (e) => setState(() => galleryImage1 = (e.target as dynamic).value?.toString() ?? '')},
+                    onInput: (String value) => setState(() => galleryImage1 = value),
                     attributes: {
                       'dir': 'ltr',
                       'placeholder': 'https://example.com/gallery1.png',
@@ -698,11 +439,12 @@ class _AddProductPageState extends State<AddProductPage> {
                       id: 'input-top-tab',
                       classes:
                           'w-full h-11 pr-3 pl-9 rounded-xl border border-outline-variant/60 bg-surface text-on-surface text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer appearance-none font-bold',
-                      events: {'change': (e) {
-                        final val = (e.target as dynamic).value?.toString() ?? 'women';
-                        _onDepartmentChanged(val);
-                      }},
+                      onChange: (values) {
+                        if (values.isNotEmpty) _onDepartmentChanged(values.first);
+                      },
                       [
+                        if (!departmentOptions.containsKey(topTab))
+                          option(value: topTab, selected: true, [Component.text(topTab.isEmpty ? '—' : topTab)]),
                         for (final entry in departmentOptions.entries)
                           option(
                             value: entry.key,
@@ -732,12 +474,12 @@ class _AddProductPageState extends State<AddProductPage> {
                       id: 'input-category-id',
                       classes:
                           'w-full h-11 pr-3 pl-9 rounded-xl border border-outline-variant/60 bg-surface text-on-surface text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer appearance-none',
-                      events: {'change': (e) {
-                        setState(() {
-                          categoryId = (e.target as dynamic).value?.toString() ?? '';
-                        });
-                      }},
+                      onChange: (values) {
+                        if (values.isNotEmpty) setState(() => categoryId = values.first);
+                      },
                       [
+                        if (!currentSubCategories.any((c) => c['id'] == categoryId))
+                          option(value: categoryId, selected: true, [Component.text(categoryId.isEmpty ? '—' : categoryId)]),
                         for (final c in currentSubCategories)
                           option(
                             value: c['id']!,
@@ -780,7 +522,7 @@ class _AddProductPageState extends State<AddProductPage> {
                         'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
                     type: InputType.number,
                     value: stock,
-                    events: {'input': (e) => stock = (e.target as dynamic).value?.toString() ?? '0'},
+                    onInput: (num value) => stock = value.isFinite ? value.toString() : '',
                     attributes: {'placeholder': '25'},
                   ),
                 ]),
@@ -791,13 +533,13 @@ class _AddProductPageState extends State<AddProductPage> {
                     p(classes: 'font-label-md text-label-md font-bold text-on-surface', [
                       Component.text('منتج نشط بالمتجر (isActive)'),
                     ]),
-                    p(classes: 'text-xs text-outline', [Component.text('يظهر فوراً للمتسوقين في التطبيق')]),
+                    p(classes: 'text-xs text-outline', [Component.text('تُعرض الحالة المسجّلة فقط')]),
                   ]),
                   input(
                     classes: 'w-5 h-5 rounded text-primary focus:ring-primary cursor-pointer',
                     type: InputType.checkbox,
                     checked: isActive,
-                    events: {'change': (e) => setState(() => isActive = (e.target as dynamic).checked == true)},
+                    onChange: (bool value) => setState(() => isActive = value),
                   ),
                 ]),
 
@@ -813,7 +555,7 @@ class _AddProductPageState extends State<AddProductPage> {
                     classes: 'w-5 h-5 rounded text-primary focus:ring-primary cursor-pointer',
                     type: InputType.checkbox,
                     checked: isFeatured,
-                    events: {'change': (e) => setState(() => isFeatured = (e.target as dynamic).checked == true)},
+                    onChange: (bool value) => setState(() => isFeatured = value),
                   ),
                 ]),
               ],
@@ -836,11 +578,11 @@ class _AddProductPageState extends State<AddProductPage> {
                   ]),
                   input(
                     id: 'input-store-id',
+                    disabled: true,
                     classes:
                         'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface font-mono text-xs focus:border-primary outline-none',
                     type: InputType.text,
                     value: storeId,
-                    events: {'input': (e) => storeId = (e.target as dynamic).value?.toString() ?? ''},
                     attributes: {'dir': 'ltr'},
                   ),
                 ]),
@@ -852,11 +594,11 @@ class _AddProductPageState extends State<AddProductPage> {
                   ]),
                   input(
                     id: 'input-vendor-id',
+                    disabled: true,
                     classes:
                         'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface font-mono text-xs focus:border-primary outline-none',
                     type: InputType.text,
                     value: vendorId,
-                    events: {'input': (e) => vendorId = (e.target as dynamic).value?.toString() ?? ''},
                     attributes: {'dir': 'ltr'},
                   ),
                 ]),
@@ -872,89 +614,6 @@ class _AddProductPageState extends State<AddProductPage> {
             ),
           ]),
         ]),
-
-        // Firebase Configuration Modal
-        if (showConfigModal)
-          div(
-            classes:
-                'fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in',
-            [
-              div(
-                classes:
-                    'bg-surface-container-lowest max-w-lg w-full rounded-2xl shadow-2xl border border-surface-container-high overflow-hidden space-y-4 p-6',
-                [
-                  div(classes: 'flex items-center justify-between pb-3 border-b border-surface-container-high/60', [
-                    div(classes: 'flex items-center gap-2.5', [
-                      span(classes: 'material-symbols-outlined text-primary text-2xl', [Component.text('settings')]),
-                      h3(classes: 'font-bold text-lg text-on-surface', [Component.text('إعدادات ربط Firebase')]),
-                    ]),
-                    button(
-                      classes: 'text-outline hover:text-on-surface p-1 cursor-pointer',
-                      events: {'click': (e) => setState(() => showConfigModal = false)},
-                      [span(classes: 'material-symbols-outlined text-[20px]', [Component.text('close')])],
-                    ),
-                  ]),
-
-                  div(classes: 'space-y-3 text-sm', [
-                    div([
-                      label(classes: 'block font-semibold text-xs text-on-surface mb-1', [
-                        Component.text('Firebase Project ID *'),
-                      ]),
-                      input(
-                        classes:
-                            'w-full h-10 px-3 rounded-xl border border-outline-variant/60 bg-surface font-mono text-xs text-left focus:border-primary outline-none',
-                        type: InputType.text,
-                        value: configProjectId,
-                        events: {'input': (e) => configProjectId = (e.target as dynamic).value?.toString() ?? ''},
-                        attributes: {'dir': 'ltr'},
-                      ),
-                    ]),
-
-                    div([
-                      label(classes: 'block font-semibold text-xs text-on-surface mb-1', [
-                        Component.text('Web API Key *'),
-                      ]),
-                      input(
-                        classes:
-                            'w-full h-10 px-3 rounded-xl border border-outline-variant/60 bg-surface font-mono text-xs text-left focus:border-primary outline-none',
-                        type: InputType.text,
-                        value: configApiKey,
-                        events: {'input': (e) => configApiKey = (e.target as dynamic).value?.toString() ?? ''},
-                        attributes: {'dir': 'ltr', 'placeholder': 'AIzaSy...'},
-                      ),
-                    ]),
-
-                    div([
-                      label(classes: 'block font-semibold text-xs text-on-surface mb-1', [
-                        Component.text('Auth Domain'),
-                      ]),
-                      input(
-                        classes:
-                            'w-full h-10 px-3 rounded-xl border border-outline-variant/60 bg-surface font-mono text-xs text-left focus:border-primary outline-none',
-                        type: InputType.text,
-                        value: configAuthDomain,
-                        events: {'input': (e) => configAuthDomain = (e.target as dynamic).value?.toString() ?? ''},
-                        attributes: {'dir': 'ltr'},
-                      ),
-                    ]),
-                  ]),
-
-                  div(classes: 'pt-3 border-t border-surface-container-high/60 flex items-center justify-end gap-2', [
-                    button(
-                      classes: 'px-4 py-2 rounded-xl text-xs font-semibold text-outline hover:text-on-surface cursor-pointer',
-                      events: {'click': (e) => setState(() => showConfigModal = false)},
-                      [Component.text('إلغاء')],
-                    ),
-                    button(
-                      classes: 'px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm cursor-pointer',
-                      events: {'click': (e) => _saveConfig()},
-                      [Component.text('حفظ الإعدادات')],
-                    ),
-                  ]),
-                ],
-              ),
-            ],
-          ),
       ],
     );
   }

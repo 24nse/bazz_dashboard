@@ -1,28 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html dir="rtl" lang="ar">
 <head>
   <meta charset="utf-8">
   <title>جارٍ التحويل | متجر نبض</title>
   <script>
-    // GitHub Pages SPA 404 Handler: Redirects sub-routes to the base repository with hash routing
-    (function() {
-      var repoName = '/bazz_dashboard';
-      var path = window.location.pathname;
-
-      if (path.indexOf(repoName) === 0) {
-        path = path.substring(repoName.length);
-      }
-
-      if (!path.startsWith('/')) {
-        path = '/' + path;
-      }
-
-      // Redirect to GitHub Pages repo root with route in hash
-      var targetUrl = repoName + '/#' + path + window.location.search;
-      window.location.replace(targetUrl);
-    })();
+    const base = '/bazz_dashboard/';
+    const route = location.pathname.slice(base.length);
+    if (location.pathname.startsWith(base) && route) {
+      const known = ['products', 'add-product'].includes(route);
+      location.replace(base + (known ? '#/' + route + location.search : ''));
+    }
   </script>
 </head>
-<body>
-</body>
+<body><a href="/bazz_dashboard/">العودة للوحة التحكم</a></body>
 </html>

@@ -25,7 +25,9 @@ class App extends StatelessComponent {
           // 2. Main Content Area (Header + Dashboard Body)
           div(classes: 'flex-1 flex flex-col h-full overflow-hidden bg-background', [
             const HeaderBar(),
-            Router(routes: [
+            Router(errorBuilder: (context, state) => main_([
+              a(href: './', [Component.text('الصفحة غير موجودة · العودة للرئيسية')]),
+            ]), routes: [
               Route(
                 path: '/',
                 title: 'لوحة التحكم الإدارية | متجر نبض',
@@ -39,7 +41,7 @@ class App extends StatelessComponent {
               Route(
                 path: '/add-product',
                 title: 'إضافة منتج جديد | متجر نبض',
-                builder: (context, state) => const AddProductPage(),
+                builder: (context, state) => AddProductPage(productId: state.queryParams['id']),
               ),
             ]),
           ]),

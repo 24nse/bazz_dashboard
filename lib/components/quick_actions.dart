@@ -25,7 +25,7 @@ class QuickActions extends StatelessComponent {
             a(
               classes:
                   'w-full flex items-center justify-between p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 text-primary transition-all group shadow-sm',
-              href: '/add-product',
+              href: './add-product',
               [
                 div(classes: 'flex items-center gap-3', [
                   div(classes: 'w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-xs', [

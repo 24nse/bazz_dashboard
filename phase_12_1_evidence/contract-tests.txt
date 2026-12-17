@@ -1,0 +1,5 @@
+00:00 +0: loading test/catalog_contract_test.dart
+00:00 +0: Customer and browser agree on product IDs, images, prices, attributes and variations
+00:00 +1: Store IDs, flags, coordinates, URLs and creation dates survive the Web bridge
+00:00 +2: Category hierarchy and brand references resolve through the customer relation paths
+00:00 +3: All tests passed!

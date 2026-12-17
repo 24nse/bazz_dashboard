@@ -11,7 +11,7 @@ class TopProducts extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final productsAsync = context.watch(productsNotifierProvider);
-    final products = productsAsync.value ?? [];
+    final products = productsAsync.asData?.value ?? [];
 
     return div(
       classes:
@@ -23,14 +23,14 @@ class TopProducts extends StatelessComponent {
           ]),
           a(
             classes: 'font-label-sm text-label-sm text-primary font-bold hover:underline',
-            href: '/products',
+            href: './products',
             [Component.text('عرض الكل')],
           ),
         ]),
         div(classes: 'space-y-3.5', [
           if (products.isEmpty)
             div(classes: 'p-6 text-center text-outline text-body-sm', [
-              Component.text(productsAsync.isLoading ? 'جارٍ تحميل البيانات...' : 'لا توجد منتجات مسجلة حتى الآن.'),
+              Component.text(productsAsync.isLoading ? 'جارٍ تحميل البيانات...' : productsAsync.hasError ? 'تعذر تحميل المنتجات.' : 'لا توجد منتجات مسجلة حتى الآن.'),
             ])
           else
             for (final product in products.take(4))

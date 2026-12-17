@@ -22,7 +22,7 @@ class HeaderBar extends StatelessComponent {
           ]),
 
           // Global Search Bar
-          div(classes: 'relative w-80 hidden lg:block', [
+          div(classes: 'relative w-80 hidden xl:block', [
             span(
               classes:
                   'material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]',
@@ -115,7 +115,7 @@ class HeaderBar extends StatelessComponent {
           a(
             classes:
                 'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 transition-all duration-150 active:scale-95',
-            href: '/add-product',
+            href: './add-product',
             [
               span(
                 classes: 'material-symbols-outlined text-[20px]',

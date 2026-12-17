@@ -1,3 +1,4 @@
+import 'package:web/web.dart' as web;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
@@ -6,7 +7,7 @@ import '../features/inventory/data/models/product_model.dart';
 import '../features/inventory/presentation/providers/inventory_providers.dart';
 
 /// The Products & Inventory Management Page in Jaspr for Matjar Nabdh.
-/// Fully dynamic with Riverpod state management and live Firestore root collection 'products'.
+/// Fully dynamic with Riverpod state management and live Firestore root collection 'Products'.
 class ProductsPage extends StatelessComponent {
   const ProductsPage({super.key});
 
@@ -18,6 +19,20 @@ class ProductsPage extends StatelessComponent {
     final lowStockProducts = context.watch(lowStockProductsCountProvider);
     final selectedStoreId = context.watch(selectedStoreIdProvider);
     final isLoading = productsAsync.isLoading;
+    final stores = context.watch(storesProvider);
+    final query = context.watch(productSearchQueryProvider);
+    final rows = context.watch(filteredProductsProvider);
+    final availableStores = stores.asData?.value;
+
+    void rememberFilters() {
+      final store = context.read(selectedStoreIdProvider);
+      final search = context.read(productSearchQueryProvider);
+      final location = Uri(path: Uri.base.path, queryParameters: {
+        if (store != null) 'store': store,
+        if (search.isNotEmpty) 'q': search,
+      });
+      web.window.history.replaceState(null, '', location.toString());
+    }
 
     return main_(
       classes: 'flex-1 overflow-y-auto custom-scroll p-space-xl space-y-6',
@@ -28,7 +43,7 @@ class ProductsPage extends StatelessComponent {
             div(classes: 'flex items-center gap-2 text-outline text-body-sm font-label-md', [
               a(
                 classes: 'hover:text-primary transition-colors flex items-center gap-1',
-                href: '/',
+                href: './',
                 [
                   span(classes: 'material-symbols-outlined text-[16px]', [Component.text('home')]),
                   Component.text('لوحة الإدارة'),
@@ -41,7 +56,7 @@ class ProductsPage extends StatelessComponent {
               div(classes: 'w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm', [
                 span(classes: 'material-symbols-outlined text-[20px]', [Component.text('inventory_2')]),
               ]),
-              Component.text('إدارة المنتجات والمخزون (Collection: products)'),
+              Component.text('إدارة المنتجات والمخزون (Collection: Products)'),
             ]),
           ]),
 
@@ -60,7 +75,7 @@ class ProductsPage extends StatelessComponent {
             a(
               classes:
                   'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 active:scale-95 transition-all',
-              href: '/add-product',
+              href: './add-product',
               [
                 span(classes: 'material-symbols-outlined text-[20px]', [Component.text('add')]),
                 span([Component.text('إضافة منتج جديد')]),
@@ -79,7 +94,7 @@ class ProductsPage extends StatelessComponent {
               div([
                 p(classes: 'font-body-sm text-body-sm text-outline', [Component.text('إجمالي المنتجات')]),
                 h3(classes: 'font-price-lg text-price-lg text-on-surface mt-1 font-bold', [
-                  Component.text('$totalProducts'),
+                  Component.text(totalProducts?.toString() ?? '—'),
                 ]),
                 span(
                   classes: 'text-[11px] text-emerald-600 font-semibold inline-flex items-center gap-0.5 mt-1',
@@ -107,7 +122,7 @@ class ProductsPage extends StatelessComponent {
               div([
                 p(classes: 'font-body-sm text-body-sm text-outline', [Component.text('منتجات نشطة بالمتجر')]),
                 h3(classes: 'font-price-lg text-price-lg text-on-surface mt-1 font-bold', [
-                  Component.text('$activeProducts'),
+                  Component.text(activeProducts?.toString() ?? '—'),
                 ]),
                 span(
                   classes: 'text-[11px] text-emerald-600 font-semibold inline-flex items-center gap-0.5 mt-1',
@@ -134,13 +149,13 @@ class ProductsPage extends StatelessComponent {
               div([
                 p(classes: 'font-body-sm text-body-sm text-primary font-bold', [Component.text('مستندات Firestore الحية')]),
                 h3(classes: 'font-price-lg text-price-lg text-primary mt-1 font-bold', [
-                  Component.text('${productsAsync.value?.length ?? 0}'),
+                  Component.text(totalProducts?.toString() ?? '—'),
                 ]),
                 span(
                   classes: 'text-[11px] text-emerald-600 font-semibold inline-flex items-center gap-0.5 mt-1',
                   [
                     span(classes: 'material-symbols-outlined text-[13px]', [Component.text('cloud_done')]),
-                    Component.text('مجموعة /products'),
+                    Component.text('مجموعة /Products'),
                   ],
                 ),
               ]),
@@ -161,7 +176,7 @@ class ProductsPage extends StatelessComponent {
               div([
                 p(classes: 'font-body-sm text-body-sm text-outline', [Component.text('تنبيهات المخزون')]),
                 h3(classes: 'font-price-lg text-price-lg text-on-surface mt-1 font-bold', [
-                  Component.text('$lowStockProducts'),
+                  Component.text(lowStockProducts?.toString() ?? '—'),
                 ]),
                 span(
                   classes: 'text-[11px] text-amber-600 font-semibold inline-flex items-center gap-0.5 mt-1',
@@ -197,7 +212,13 @@ class ProductsPage extends StatelessComponent {
                 input(
                   classes:
                       'w-full h-11 pr-10 pl-4 rounded-full border border-surface-container-high bg-surface-container-low/50 text-on-surface text-body-sm placeholder:text-outline focus:border-primary focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 outline-none transition-all',
+                  id: 'product-search',
                   type: InputType.text,
+                  value: query,
+                  onInput: (String value) {
+                    context.read(productSearchQueryProvider.notifier).search(value);
+                    rememberFilters();
+                  },
                   attributes: {'placeholder': 'البحث بالاسم أو القسم (women, men, kids)...'},
                 ),
               ]),
@@ -207,13 +228,27 @@ class ProductsPage extends StatelessComponent {
                 select(
                   classes:
                       'h-11 pr-3 pl-8 rounded-full border border-surface-container-high bg-surface-container-low/50 text-on-surface text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer',
-                  events: {'change': (e) {
-                    final val = (e.target as dynamic).value?.toString();
-                    context.read(selectedStoreIdProvider.notifier).selectStore((val == null || val.isEmpty || val == 'all') ? null : val);
-                  }},
+                  id: 'store-filter',
+                  disabled: stores.isLoading || stores.hasError,
+                  onChange: (values) {
+                    final value = values.firstOrNull;
+                    context.read(selectedStoreIdProvider.notifier)
+                        .selectStore(value == '' ? null : value);
+                    rememberFilters();
+                  },
                   [
-                    option(value: 'all', selected: selectedStoreId == null, [Component.text('جميع المتاجر (All Stores)')]),
-                    option(value: 'store_01', selected: selectedStoreId == 'store_01', [Component.text('متجر: store_01')]),
+                    option(value: '', selected: selectedStoreId == null, [
+                      Component.text(stores.hasError ? 'تعذر تحميل المتاجر' :
+                          stores.isLoading ? 'جارٍ تحميل المتاجر...' : 'جميع المتاجر (All Stores)'),
+                    ]),
+                    if (selectedStoreId != null &&
+                        !(stores.asData?.value.any((store) => store.id == selectedStoreId) ?? false))
+                      option(value: selectedStoreId, selected: true, [Component.text(selectedStoreId)]),
+                    if (availableStores != null)
+                      for (final store in availableStores)
+                      option(value: store.id, selected: selectedStoreId == store.id, [
+                        Component.text(store.name.isEmpty ? store.id : store.name),
+                      ]),
                   ],
                 ),
                 span(
@@ -228,7 +263,7 @@ class ProductsPage extends StatelessComponent {
               a(
                 classes:
                     'h-11 px-4 rounded-full bg-primary text-on-primary hover:bg-primary-container text-body-sm font-bold flex items-center gap-1.5 shadow-sm transition-all',
-                href: '/add-product',
+                href: './add-product',
                 [
                   span(classes: 'material-symbols-outlined text-[18px]', [Component.text('add')]),
                   span([Component.text('منتج جديد')]),
@@ -261,7 +296,7 @@ class ProductsPage extends StatelessComponent {
                 ]),
                 tbody(classes: 'divide-y divide-surface-container-high/40 font-body-md text-body-md', [
                   // Loading state
-                  if (productsAsync.isLoading && (productsAsync.value == null || productsAsync.value!.isEmpty))
+                  if (productsAsync.isLoading)
                     tr([
                       td(
                         classes: 'py-16 text-center text-outline',
@@ -304,7 +339,7 @@ class ProductsPage extends StatelessComponent {
                       ),
                     ])
                   // Empty state
-                  else if (productsAsync.value == null || productsAsync.value!.isEmpty)
+                  else if (rows.isEmpty)
                     tr([
                       td(
                         classes: 'py-16 text-center text-outline',
@@ -316,16 +351,13 @@ class ProductsPage extends StatelessComponent {
                             ]),
                             div([
                               p(classes: 'font-bold text-on-surface text-base', [
-                                Component.text('لا توجد منتجات مسجلة في مجموعة /products بعد'),
-                              ]),
-                              p(classes: 'text-xs text-outline mt-1', [
-                                Component.text('ابدأ بإضافة أول منتج لتجربة البنية التحتية الجديدة NoSQL.'),
+                                Component.text(query.trim().isNotEmpty ? 'لا توجد نتائج مطابقة للبحث' : 'لا توجد منتجات في هذا النطاق'),
                               ]),
                             ]),
                             a(
                               classes:
                                   'mt-1 px-5 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all',
-                              href: '/add-product',
+                              href: './add-product',
                               [
                                 span(classes: 'material-symbols-outlined text-base', [Component.text('add')]),
                                 Component.text('إضافة أول منتج الآن'),
@@ -337,7 +369,7 @@ class ProductsPage extends StatelessComponent {
                     ])
                   // Live Dynamic Products
                   else
-                    for (final product in productsAsync.value!)
+                    for (final product in rows)
                       _buildProductRow(context, product),
                 ]),
               ]),
@@ -349,6 +381,7 @@ class ProductsPage extends StatelessComponent {
   }
 
   static Component _buildProductRow(BuildContext context, ProductModel product) {
+    final editUrl = './add-product?id=${Uri.encodeQueryComponent(product.id)}';
     final stockLabel = product.isOutOfStock
         ? 'نفذت الكمية (0)'
         : (product.isLowStock
@@ -382,7 +415,7 @@ class ProductsPage extends StatelessComponent {
           ),
           div([
             div(classes: 'flex items-center gap-2', [
-              a(classes: 'font-bold text-on-surface hover:text-primary transition-colors', href: '/add-product', [
+              a(classes: 'font-bold text-on-surface hover:text-primary transition-colors', href: editUrl, [
                 Component.text(product.displayName),
               ]),
               if (product.isFeatured)
@@ -405,7 +438,7 @@ class ProductsPage extends StatelessComponent {
       td(classes: 'py-4 px-4', [
         div(classes: 'flex flex-col gap-1', [
           span(classes: 'bg-primary-fixed/60 text-primary px-2.5 py-0.5 rounded-full text-xs font-bold w-fit', [
-            Component.text('القسم: ${product.topTab}'),
+            Component.text(product.topTab.isEmpty ? '—' : 'القسم: ${product.topTab}'),
           ]),
           span(classes: 'text-[11px] font-mono text-outline', [
             Component.text(product.categoryId),
@@ -442,11 +475,7 @@ class ProductsPage extends StatelessComponent {
             classes: 'sr-only peer',
             type: InputType.checkbox,
             checked: product.isActive,
-            events: {'change': (e) {
-              if (product.id.isNotEmpty) {
-                context.read(productsNotifierProvider.notifier).updateProduct(product.id, {'isActive': !product.isActive});
-              }
-            }},
+            disabled: true,
           ),
           div(
             classes:
@@ -459,18 +488,14 @@ class ProductsPage extends StatelessComponent {
         div(classes: 'flex items-center justify-center gap-1 text-outline', [
           a(
             classes: 'p-1.5 rounded-lg hover:bg-surface-container hover:text-primary transition-colors',
-            href: '/add-product',
+            href: editUrl,
             attributes: {'title': 'تعديل المنتج'},
             [span(classes: 'material-symbols-outlined text-[18px]', [Component.text('edit')])],
           ),
           button(
             classes: 'p-1.5 rounded-lg hover:bg-error-container hover:text-error transition-colors cursor-pointer',
             attributes: {'title': 'حذف من Firestore'},
-            events: {'click': (e) {
-              if (product.id.isNotEmpty) {
-                context.read(productsNotifierProvider.notifier).deleteProduct(product.id);
-              }
-            }},
+            disabled: true,
             [span(classes: 'material-symbols-outlined text-[18px]', [Component.text('delete')])],
           ),
         ]),

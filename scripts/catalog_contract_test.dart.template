@@ -1,0 +1,115 @@
+// Run in the isolated customer test copy with the two web value types beside it.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint, Timestamp;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lipsk/features/shop/models/product_model.dart';
+import 'package:lipsk/features/shop/models/store_model.dart';
+import 'package:lipsk/features/shop/models/category_model.dart';
+import 'package:lipsk/features/shop/models/brand_model.dart';
+import 'web_product.dart' as dashboard;
+import 'web_store.dart' as dashboard;
+
+dynamic field(Map<String, dynamic> value) {
+  final key = value.keys.single;
+  final data = value[key];
+  return switch (key) {
+    'arrayValue' => [for (final entry in data['values'] ?? []) field(entry)],
+    'mapValue' => fields(data['fields'] ?? {}),
+    'integerValue' => int.parse(data),
+    'geoPointValue' => GeoPoint(data['latitude'], data['longitude']),
+    'timestampValue' => Timestamp.fromDate(DateTime.parse(data)),
+    'booleanValue' || 'doubleValue' || 'stringValue' => data,
+    _ => throw FormatException('Unexpected Firestore type $key'),
+  };
+}
+
+Map<String, dynamic> fields(Map<String, dynamic> data) =>
+    data.map((key, value) => MapEntry(key,field(value)));
+
+Future<Map<String, Map<String,dynamic>>> getDocs(String path) async {
+  final url = Uri.parse('http://127.0.0.1:8080/v1/projects/lipsak-97e24/databases/(default)/documents/$path');
+  final client = HttpClient()..findProxy = (_) => 'DIRECT';
+  try {
+    final request = await client.getUrl(url);
+    request.followRedirects = false;
+    final response = await request.close();
+    final body = await utf8.decoder.bind(response).join();
+    expect(response.statusCode,200,reason:body);
+    final result = jsonDecode(body);
+    return {for (final doc in result['documents']) (doc['name'] as String).split('/').last : fields(doc['fields'])};
+  } finally {
+    client.close(force:true);
+  }
+}
+
+void main() {
+  final snapshot = jsonDecode(File('catalog.json').readAsStringSync());
+  Map<String,dynamic> browser(String path,String id) =>
+      (snapshot[path] as List).singleWhere((row) => row['id']==id);
+
+  test('Customer and browser agree on product IDs, images, prices, attributes and variations', () async {
+    final docs = await getDocs('Products');
+    expect(docs.keys,unorderedEquals(['simple-01','variable-02']));
+    for (final entry in docs.entries) {
+      final customer = ProductModel.fromJson(entry.value,id:entry.key);
+      final web = dashboard.ProductModel.fromMap(browser('Products',entry.key));
+      final normalized = web.toMap();
+      for (final field in customer.toJson().entries) {
+        expect(normalized[field.key],equals(field.value), reason: '${entry.key}.${field.key}');
+      }
+      expect(web.createdAt,(entry.value['createdAt'] as Timestamp).toDate().toUtc());
+      expect(web.isActive,entry.value['isActive']);
+      expect(dashboard.ProductModel.fromMap(normalized).toMap(),equals(normalized));
+      if (entry.key=='variable-02') {
+        expect(web.productVariations.map((v)=>v.stock),[4,0]);
+        expect(web.productVariations.first.attributeValues,{'Color':'Red','Size':'M'});
+        expect(web.productVariations.first.salePrice,170);
+        expect(web.productVariations.last.price,220.5);
+      } else {
+        expect(web.effectivePrice,100);
+        expect(web.stock,14);
+      }
+    }
+  });
+
+  test('Store IDs, flags, coordinates, URLs and creation dates survive the Web bridge', () async {
+    final docs = await getDocs('Stores');
+    expect(docs,hasLength(3));
+    for (final entry in docs.entries) {
+      final customer = StoreModel.fromJson(entry.value,documentId:entry.key);
+      final web = dashboard.StoreModel.fromMap(browser('Stores',entry.key));
+      expect([web.id,web.name,web.city,web.logo,web.isVerified,web.isActive,web.rating,web.reviewsCount],
+        [customer.id,customer.name,customer.city,customer.logo,customer.isVerified,customer.isActive,customer.rating,customer.reviewsCount]);
+      expect(web.createdAt,customer.createdAt.toUtc());
+      if (entry.value.containsKey('geoPoint')) {
+        expect([web.latitude,web.longitude],[customer.latitude,customer.longitude]);
+      }
+    }
+  });
+
+  test('Category hierarchy and brand references resolve through the customer relation paths', () async {
+    final categories = await getDocs('Categories');
+    final brands = await getDocs('Brands');
+    for (final entry in categories.entries) {
+      final model = CategoryModel.fromJson(entry.value,id:entry.key);
+      expect(model.toJson(),browser('Categories',entry.key));
+    }
+    final brand = BrandModel.fromJson(brands['nabdh'],id:'nabdh');
+    final raw = browser('Brands',brand.id);
+    expect([brand.id,brand.name,brand.image,brand.isFeatured,brand.productsCount],
+      [raw['id'],raw['name'],raw['image'],raw['isFeatured'],raw['productsCount']]);
+    final relations = await getDocs('ProductCategory');
+    expect(relations,hasLength(2));
+    for (final link in relations.values) {
+      final product=browser('Products',link['productId']);
+      expect(product['categoryId'],link['categoryId']);
+      expect(product['brand']['id'],brand.id);
+      expect(categories[link['categoryId']]!['parentId'],'fashion');
+      expect(browser('Stores',product['storeId'])['isActive'],true);
+    }
+    final brandLink=(await getDocs('BrandCategory')).values.single;
+    expect(brandLink,{'brandId':brand.id,'categoryId':'women_dresses'});
+  });
+}

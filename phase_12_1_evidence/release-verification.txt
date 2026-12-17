@@ -1,0 +1,75 @@
+✔ Emulator mode cannot connect from a non-loopback host (3.3081ms)
+✔ Canonical paths only, with no cross-collection IDs (1.2913ms)
+✔ A scoped permission error is propagated once without REST or another collection (1.1121ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.0844
+Building jaspr for client rendering mode.
+⠋ Building web assets......
+⠙ Building web assets...... (3ms)
+⠹ [BUILDER] Connecting to the build daemon...... (8ms)
+⠸ [BUILDER] These options have been removed and were ignored: --del... (2.0s)
+⠼ [BUILDER] Starting daemon...... (2.0s)
+⠴ [BUILDER] About to build [web]...... (4.8s)
+⠦ [BUILDER] 0s jaspr_builder:codec_bundle on 77 inputs; $sdk|lib/$l... (6.2s)
+⠧ [BUILDER] 0s jaspr_builder:styles_bundle on 77 inputs; $sdk|lib/$... (6.2s)
+⠇ [BUILDER] 0s jaspr_builder:clients_bundle on 77 inputs; $sdk|lib/... (6.2s)
+⠏ [BUILDER] 0s jaspr_builder:codec_module on 2421 inputs; collectio... (6.2s)
+⠋ [BUILDER] 0s jaspr_builder:codec_module on 2421 inputs: 1 skipped... (6.2s)
+⠙ [BUILDER] 0s jaspr_builder:styles_module on 2442 inputs; collecti... (6.2s)
+⠹ [BUILDER] 0s jaspr_builder:client_module on 2446 inputs; collecti... (6.2s)
+⠸ [BUILDER] 0s jaspr_builder:codec_module on 2421 inputs: 2421 skip... (6.2s)
+⠼ [BUILDER] 0s jaspr_builder:codec_bundle on 77 inputs: 77 skipped... (6.2s)
+⠴ [BUILDER] 0s jaspr_builder:sync_mixins_module on 21 inputs; lib/a... (6.2s)
+⠦ [BUILDER] 0s jaspr_builder:sync_mixins_module on 21 inputs: 21 sk... (6.2s)
+⠧ [BUILDER] 0s jaspr_builder:styles_module on 2442 inputs: 2442 ski... (6.2s)
+⠇ [BUILDER] 0s jaspr_builder:styles_bundle on 77 inputs: 77 skipped... (6.2s)
+⠏ [BUILDER] 0s jaspr_builder:styles_standalone on 1 input; lib/main... (6.2s)
+⠋ [BUILDER] 0s jaspr_builder:styles_standalone on 1 input: 1 skippe... (6.2s)
+⠙ [BUILDER] 0s jaspr_builder:imports_module on 43 inputs; lib/app.d... (6.2s)
+⠹ [BUILDER] 0s jaspr_builder:imports_module on 43 inputs: 43 skippe... (6.2s)
+⠸ [BUILDER] 0s jaspr_builder:stub on 1 input; lib/$lib$... (6.2s)
+⠼ [BUILDER] 0s jaspr_builder:stub on 1 input: 1 skipped... (6.2s)
+⠴ [BUILDER] 0s jaspr_builder:client_module on 2446 inputs: 2446 ski... (6.2s)
+⠦ [BUILDER] 0s jaspr_builder:clients_bundle on 77 inputs: 77 skippe... (6.2s)
+⠧ [BUILDER] 0s jaspr_builder:import_output on 43 inputs; lib/app.im... (6.2s)
+⠇ [BUILDER] 0s jaspr_builder:import_output on 43 inputs: 43 skipped... (6.2s)
+⠏ [BUILDER] 0s jaspr_builder:client_options on 1 input; lib/main.cl... (6.2s)
+⠋ [BUILDER] 0s jaspr_builder:client_options on 1 input: 1 skipped... (6.2s)
+⠙ [BUILDER] 0s jaspr_builder:client_entrypoint on 1 input; lib/main... (6.2s)
+⠹ [BUILDER] 0s jaspr_builder:client_entrypoint on 1 input: 1 skippe... (6.2s)
+⠸ [BUILDER] 0s build_web_compilers:entrypoint_marker on 1 input; we... (6.2s)
+⠼ [BUILDER] 0s build_web_compilers:entrypoint_marker on 1 input: 1 ... (6.2s)
+⠴ [BUILDER] 0s build_web_compilers:entrypoint on 1 input; web/main.... (6.2s)
+⠦ [BUILDER] 0s build_web_compilers:entrypoint on 1 input: 1 skipped... (6.2s)
+⠧ [BUILDER] Built with build_runner/aot in 4s; wrote 0 outputs.... (6.3s)
+✓ Completed building web assets. (6.3s)
+Completed building project to /build/jaspr.
+Release matches all four runtime files
+PASS Jaspr startup with emulator inventory
+PASS Web SDK read 3 stores, 2 products, 3 categories and 1 brand
+PASS Sidebar navigation, store options and both local images loaded
+PASS RTL header and actions at 900
+PASS RTL header and actions at 1024
+PASS RTL header and actions at 1152
+PASS RTL header and actions at 1280
+PASS RTL header and actions at 1366
+PASS RTL header and actions at 1440
+PASS Store-scoped query and SKU search
+PASS Refresh restored store and search
+PASS No-match and empty store states
+PASS Arabic live filtering of loaded products
+PASS Edit opens the selected document by stable ID
+PASS Back and Forward keep the selected record and list query
+PASS 1024 px header click, title, numeric and category callbacks, disabled writes
+PASS Loading state during a deliberately held SDK read
+PASS Emulator permission denial is distinct from empty and retry recovers
+PASS Missing edit target never becomes an add form
+PASS Unknown static route returns to the dashboard base
+PASS No uncaught browser exceptions or off-target requests
+Browser exceptions: [] Blocked: []

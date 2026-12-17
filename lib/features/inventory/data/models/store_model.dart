@@ -1,8 +1,11 @@
-/// Store Model strictly adhering to the flat NoSQL Firestore schema for 'stores'.
-library;
-
 class StoreModel {
   final String id;
+  final bool isVerified;
+  final double rating;
+  final int reviewsCount;
+  final DateTime? createdAt;
+  final double? latitude;
+  final double? longitude;
   final String vendorId;
   final String name;
   final String logo;
@@ -14,7 +17,13 @@ class StoreModel {
 
   const StoreModel({
     this.id = '',
-    required this.vendorId,
+    this.isVerified = false,
+    this.rating = 0,
+    this.reviewsCount = 0,
+    this.createdAt,
+    this.latitude,
+    this.longitude,
+    this.vendorId = '',
     required this.name,
     this.logo = '',
     this.coverImage = '',
@@ -24,46 +33,42 @@ class StoreModel {
     this.isActive = true,
   });
 
-  /// Factory constructor to map Firestore Document or Map into typed [StoreModel].
-  /// Supports DocumentSnapshot, `Map<String, dynamic>`, and REST API structures.
-  factory StoreModel.fromFirestore(dynamic doc, [dynamic options]) {
-    if (doc == null) {
-      return StoreModel.empty();
-    }
+  factory StoreModel.fromFirestore(Map<String, dynamic> data) =>
+      StoreModel.fromMap(data);
 
-    if (doc is Map<String, dynamic>) {
-      return StoreModel.fromMap(doc);
-    }
-
-    try {
-      final dynamic dataGetter = (doc as dynamic).data;
-      final Map<String, dynamic> data = (dataGetter is Function ? dataGetter() : null) as Map<String, dynamic>? ?? {};
-      final String docId = (doc as dynamic).id?.toString() ?? '';
-      return StoreModel.fromMap(data, docId);
-    } catch (_) {
-      return StoreModel.empty();
-    }
-  }
-
-  /// Factory constructor to map raw Firestore document data map.
   factory StoreModel.fromMap(Map<String, dynamic> data, [String? id]) {
+    final geo = data['geoPoint'] as Map?;
+    final created = data['createdAt'];
     return StoreModel(
+      latitude: ((geo?['latitude'] ?? data['latitude']) as num?)?.toDouble(),
+      longitude: ((geo?['longitude'] ?? data['longitude']) as num?)?.toDouble(),
+      createdAt: created is DateTime ? created : DateTime.tryParse('$created'),
+      isVerified: data['isVerified'] as bool? ?? false,
+      rating: (data['rating'] as num?)?.toDouble() ?? 0,
+      reviewsCount: (data['reviewsCount'] as num?)?.toInt() ?? 0,
       id: id ?? data['id']?.toString() ?? '',
       vendorId: (data['vendorId'] ?? '').toString(),
-      name: (data['name'] ?? '').toString(),
-      logo: (data['logo'] ?? '').toString(),
-      coverImage: (data['coverImage'] ?? '').toString(),
-      phone: (data['phone'] ?? '').toString(),
-      city: (data['city'] ?? '').toString(),
-      address: (data['address'] ?? '').toString(),
+      name: (data['name'] ?? '').toString().trim(),
+      logo: (data['logo'] ?? '').toString().trim(),
+      coverImage: (data['coverImage'] ?? '').toString().trim(),
+      phone: (data['phone'] ?? '').toString().trim(),
+      city: (data['city'] ?? 'المكلا').toString().trim(),
+      address: (data['address'] ?? '').toString().trim(),
       isActive: data['isActive'] ?? true,
     );
   }
 
-  /// Convert to exact Firestore Map matching the schema strictly.
+  /// JSON representation of SDK GeoPoint and Timestamp values.
   Map<String, dynamic> toFirestore() {
     return {
-      'vendorId': vendorId,
+      'id': id,
+      if (vendorId.isNotEmpty) 'vendorId': vendorId,
+      if (latitude != null && longitude != null)
+        'geoPoint': {'latitude': latitude, 'longitude': longitude},
+      if (createdAt != null) 'createdAt': createdAt!.toUtc().toIso8601String(),
+      'isVerified': isVerified,
+      'rating': rating,
+      'reviewsCount': reviewsCount,
       'name': name,
       'logo': logo,
       'coverImage': coverImage,
@@ -88,6 +93,12 @@ class StoreModel {
   /// CopyWith helper for immutable state updates
   StoreModel copyWith({
     String? id,
+    bool? isVerified,
+    double? rating,
+    int? reviewsCount,
+    DateTime? createdAt,
+    double? latitude,
+    double? longitude,
     String? vendorId,
     String? name,
     String? logo,
@@ -99,6 +110,12 @@ class StoreModel {
   }) {
     return StoreModel(
       id: id ?? this.id,
+      isVerified: isVerified ?? this.isVerified,
+      rating: rating ?? this.rating,
+      reviewsCount: reviewsCount ?? this.reviewsCount,
+      createdAt: createdAt ?? this.createdAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       vendorId: vendorId ?? this.vendorId,
       name: name ?? this.name,
       logo: logo ?? this.logo,

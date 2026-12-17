@@ -13,6 +13,7 @@ class Sidebar extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final flags = context.watch(featureFlagsProvider);
+    final inventory = context.watch(productsNotifierProvider);
     final totalProducts = context.watch(totalProductsCountProvider);
 
     final showMarketingSection = flags.isEnabled(AppFeature.coupons) ||
@@ -59,7 +60,7 @@ class Sidebar extends StatelessComponent {
             feature: AppFeature.dashboard,
             title: 'الرئيسية والإحصائيات',
             icon: 'dashboard',
-            href: '/',
+            href: './',
           ),
 
           // Item: Products & Inventory (Active in MVP)
@@ -67,8 +68,8 @@ class Sidebar extends StatelessComponent {
             feature: AppFeature.productsInventory,
             title: 'المنتجات والمخزون',
             icon: 'inventory_2',
-            href: '/products',
-            badgeText: totalProducts > 0 ? '$totalProducts' : null,
+            href: './products',
+            badgeText: (totalProducts ?? 0) > 0 ? '$totalProducts' : null,
           ),
 
           // Item: Add Product Quick Sub-link (Active in MVP)
@@ -76,7 +77,7 @@ class Sidebar extends StatelessComponent {
             feature: AppFeature.productsInventory,
             title: 'إضافة منتج جديد +',
             icon: 'add_circle',
-            href: '/add-product',
+            href: './add-product',
             badgeText: 'جديد',
             isSubItem: true,
           ),
@@ -144,17 +145,17 @@ class Sidebar extends StatelessComponent {
           div(classes: 'p-3 bg-surface-container-low rounded-xl border border-surface-container flex flex-col gap-2', [
             div(classes: 'flex items-center justify-between', [
               div(classes: 'flex items-center gap-2', [
-                span(classes: 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping', []),
+                span(classes: 'w-2.5 h-2.5 rounded-full ${inventory.hasError ? "bg-error" : inventory.isLoading ? "bg-outline animate-ping" : "bg-emerald-500"}', []),
                 span(classes: 'font-label-md text-label-md font-bold text-on-surface', [
                   Component.text('Firebase Sync'),
                 ]),
               ]),
-              span(classes: 'font-label-sm text-label-sm text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md', [
-                Component.text('متصل 100%'),
+              span(classes: 'font-label-sm text-label-sm ${inventory.hasError ? "text-error bg-error-container" : "text-emerald-600 bg-emerald-50"} font-bold px-2 py-0.5 rounded-md', [
+                Component.text(inventory.isLoading ? 'جارٍ التحميل' : inventory.hasError ? 'تعذر الاتصال' : 'تم التحميل'),
               ]),
             ]),
             p(classes: 'font-body-sm text-body-sm text-outline', [
-              Component.text('تمت المزامنة اللحظية مع تطبيق Flutter بنجاح.'),
+              Component.text('بيانات المنتجات للقراءة فقط.'),
             ]),
           ]),
         ]),

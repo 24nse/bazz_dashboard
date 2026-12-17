@@ -1,138 +1,84 @@
-import 'dart:async';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+
 import '../../data/models/product_model.dart';
+import '../../data/models/store_model.dart';
 import '../../data/repositories/inventory_repository.dart';
 
-/// Notifier managing active vendor store filter state.
+/// A display filter over the public catalog. Never an ownership credential.
 class SelectedStoreIdNotifier extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() => Uri.base.queryParameters['store'];
 
-  void selectStore(String? storeId) {
-    state = storeId;
-  }
+  void selectStore(String? storeId) => state = storeId;
 }
 
-/// Active vendor store filter provider. Null or empty means fetch all store products.
 final selectedStoreIdProvider =
     NotifierProvider<SelectedStoreIdNotifier, String?>(SelectedStoreIdNotifier.new);
 
-/// StateNotifier managing asynchronous fetching, caching, and refreshing of products.
+// Surface failed reads immediately. The toolbar provides an explicit retry.
+final storesProvider = FutureProvider<List<StoreModel>>((ref) {
+  return ref.watch(inventoryRepositoryProvider).fetchStores();
+}, retry: (_, _) => null);
+
 class ProductsNotifier extends AsyncNotifier<List<ProductModel>> {
   @override
-  FutureOr<List<ProductModel>> build() async {
+  Future<List<ProductModel>> build() {
     final storeId = ref.watch(selectedStoreIdProvider);
-    return _fetchProducts(storeId: storeId);
+    return ref.watch(inventoryRepositoryProvider).fetchProducts(storeId: storeId);
   }
 
-  Future<List<ProductModel>> _fetchProducts({String? storeId}) async {
-    final repo = ref.read(inventoryRepositoryProvider);
-    return await repo.fetchProducts(storeId: storeId);
-  }
-
-  /// Manually triggers a reload of the products list with loading state.
-  Future<void> refresh() async {
-    state = const AsyncLoading();
-    final storeId = ref.read(selectedStoreIdProvider);
-    state = await AsyncValue.guard(() => _fetchProducts(storeId: storeId));
-  }
-
-  /// Add a product to Firestore root collection 'products' and automatically refresh state.
-  Future<bool> addProduct(ProductModel product) async {
-    final repo = ref.read(inventoryRepositoryProvider);
-    final result = await repo.addProduct(product);
-    if (result['success'] == true) {
-      await refresh();
-      return true;
-    }
-    return false;
-  }
-
-  /// Update arbitrary fields of a product and refresh state.
-  Future<bool> updateProduct(String productId, Map<String, dynamic> updates) async {
-    final repo = ref.read(inventoryRepositoryProvider);
-    final result = await repo.updateProduct(productId, updates);
-    if (result['success'] == true) {
-      await refresh();
-      return true;
-    }
-    return false;
-  }
-
-  /// Update stock, price, and salePrice directly in Firestore.
-  Future<bool> updateInventory(
-    String productId, {
-    int? stock,
-    double? price,
-    double? salePrice,
-  }) async {
-    final repo = ref.read(inventoryRepositoryProvider);
-    final result = await repo.updateInventory(
-      productId,
-      stock: stock,
-      price: price,
-      salePrice: salePrice,
-    );
-    if (result['success'] == true) {
-      await refresh();
-      return true;
-    }
-    return false;
-  }
-
-  /// Delete a product document from Firestore 'products'.
-  Future<bool> deleteProduct(String productId) async {
-    final repo = ref.read(inventoryRepositoryProvider);
-    final result = await repo.deleteProduct(productId);
-    if (result['success'] == true) {
-      await refresh();
-      return true;
-    }
-    return false;
+  void refresh() {
+    ref.invalidate(storesProvider);
+    ref.invalidateSelf();
   }
 }
 
-/// Global AsyncNotifierProvider for products inventory.
 final productsNotifierProvider =
-    AsyncNotifierProvider<ProductsNotifier, List<ProductModel>>(
-  ProductsNotifier.new,
-);
+    AsyncNotifierProvider<ProductsNotifier, List<ProductModel>>(ProductsNotifier.new, retry: (_, _) => null);
 
-/// Optional Live StreamProvider for reactive background updates.
-final liveInventoryStreamProvider = StreamProvider<List<ProductModel>>((ref) {
-  final repo = ref.watch(inventoryRepositoryProvider);
-  final storeId = ref.watch(selectedStoreIdProvider);
-  return repo.watchProducts(storeId: storeId);
+class ProductSearch extends Notifier<String> {
+  @override
+  String build() => Uri.base.queryParameters['q'] ?? '';
+
+  void search(String value) => state = value;
+}
+
+final productSearchQueryProvider = NotifierProvider<ProductSearch, String>(ProductSearch.new);
+
+final filteredProductsProvider = Provider<List<ProductModel>>((ref) {
+  final rows = ref.watch(productsNotifierProvider).asData?.value ?? const <ProductModel>[];
+  final query = ref.watch(productSearchQueryProvider).trim().toLowerCase();
+  if (query.isEmpty) return rows;
+  return rows.where((p) => [
+    p.title, p.id, p.sku, p.categoryId, p.topTab, p.brand.name, ...p.searchKeywords,
+  ].any((v) => v.toLowerCase().contains(query))).toList();
 });
-
-/// Search query state for local filtering.
-final productSearchQueryProvider = Provider<String>((ref) => '');
 
 // --- KPI Selectors (Zero business logic inside UI components) ---
 
-/// Total number of products in Firestore.
-final totalProductsCountProvider = Provider<int>((ref) {
+/// Number of loaded products within the selected filter.
+final totalProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
   return asyncState.maybeWhen(
     data: (list) => list.length,
-    orElse: () => 0,
+    orElse: () => null,
   );
 });
 
 /// Number of active (published) products.
-final activeProductsCountProvider = Provider<int>((ref) {
+final activeProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
   return asyncState.maybeWhen(
     data: (list) => list.where((p) => p.isActive).length,
-    orElse: () => 0,
+    orElse: () => null,
   );
 });
 
 /// Number of products with low stock (<= 10) or out of stock (0).
-final lowStockProductsCountProvider = Provider<int>((ref) {
+final lowStockProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
   return asyncState.maybeWhen(
     data: (list) => list.where((p) => p.isLowStock || p.isOutOfStock).length,
-    orElse: () => 0,
+    orElse: () => null,
   );
 });

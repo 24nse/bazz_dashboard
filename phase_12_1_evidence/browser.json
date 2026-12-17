@@ -1,0 +1,102 @@
+{
+  "bundleSha256": "35cc33579483ed53fc9708392b241149feb3204f7438316087c5c9d2a75326c7",
+  "time": "2026-12-17T20:16:25.402Z",
+  "checks": [
+    "Jaspr startup with emulator inventory",
+    "Web SDK read 3 stores, 2 products, 3 categories and 1 brand",
+    "Sidebar navigation, store options and both local images loaded",
+    "RTL header and actions at 900",
+    "RTL header and actions at 1024",
+    "RTL header and actions at 1152",
+    "RTL header and actions at 1280",
+    "RTL header and actions at 1366",
+    "RTL header and actions at 1440",
+    "Store-scoped query and SKU search",
+    "Refresh restored store and search",
+    "No-match and empty store states",
+    "Arabic live filtering of loaded products",
+    "Edit opens the selected document by stable ID",
+    "Back and Forward keep the selected record and list query",
+    "1024 px header click, title, numeric and category callbacks, disabled writes",
+    "Loading state during a deliberately held SDK read",
+    "Emulator permission denial is distinct from empty and retry recovers",
+    "Missing edit target never becomes an add form",
+    "Unknown static route returns to the dashboard base",
+    "No uncaught browser exceptions or off-target requests"
+  ],
+  "widths": [
+    {
+      "width": 900,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 900,
+      "buttonLeft": 24,
+      "buttonRight": 144,
+      "clickable": true,
+      "tableViewport": 556,
+      "tableContent": 819
+    },
+    {
+      "width": 1024,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1024,
+      "buttonLeft": 24,
+      "buttonRight": 164,
+      "clickable": true,
+      "tableViewport": 680,
+      "tableContent": 819
+    },
+    {
+      "width": 1152,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1152,
+      "buttonLeft": 24,
+      "buttonRight": 187,
+      "clickable": true,
+      "tableViewport": 814,
+      "tableContent": 819
+    },
+    {
+      "width": 1280,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1280,
+      "buttonLeft": 24,
+      "buttonRight": 158,
+      "clickable": true,
+      "tableViewport": 942,
+      "tableContent": 942
+    },
+    {
+      "width": 1366,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1366,
+      "buttonLeft": 24,
+      "buttonRight": 170,
+      "clickable": true,
+      "tableViewport": 1028,
+      "tableContent": 1028
+    },
+    {
+      "width": 1440,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1440,
+      "buttonLeft": 24,
+      "buttonRight": 181,
+      "clickable": true,
+      "tableViewport": 1102,
+      "tableContent": 1102
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58",
+  "denied": "error\n\nتعذر جلب المنتجات من قاعدة البيانات\n\nFirebaseError: [code=permission-denied]: false for 'get' @ L22\n\nإعادة المحاولة"
+}

@@ -186,7 +186,7 @@ class KpiCards extends StatelessComponent {
           div([
             div(classes: 'flex items-baseline gap-1', [
               span(classes: 'font-price-lg text-headline-md font-extrabold text-secondary', [
-                Component.text('$lowStockCount'),
+                Component.text(lowStockCount?.toString() ?? '—'),
               ]),
               span(classes: 'font-label-sm text-label-sm text-outline', [Component.text('منتجات')]),
             ]),
