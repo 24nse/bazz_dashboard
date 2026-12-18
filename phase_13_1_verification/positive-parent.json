@@ -1,0 +1,160 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    "omitted ID rejected with matching price and attributes, no writes",
+    "empty ID rejected with matching price and attributes, no writes",
+    "unknown ID rejected with matching price and attributes, no writes",
+    "Exact ID succeeds once at 90 with a single linked sale and pending COD"
+  ],
+  "conservation": [],
+  "documents": {
+    "before": {
+      "revision": "063933220056.853344000",
+      "product": {
+        "title": "Positive parent",
+        "storeId": "store_01",
+        "isActive": true,
+        "productType": "variable",
+        "price": 100,
+        "salePrice": 90,
+        "stock": 15,
+        "productVariations": [
+          {
+            "id": "black-m",
+            "attributeValues": {
+              "Color": "Black",
+              "Size": "M"
+            },
+            "price": 100,
+            "salePrice": 90,
+            "stock": 10
+          },
+          {
+            "id": "black-l",
+            "attributeValues": {
+              "Color": "Black",
+              "Size": "L"
+            },
+            "price": 120,
+            "salePrice": 100,
+            "stock": 5
+          }
+        ]
+      },
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "valid": {
+      "revision": "063933220062.398658000",
+      "product": {
+        "title": "Positive parent",
+        "storeId": "store_01",
+        "isActive": true,
+        "productType": "variable",
+        "price": 100,
+        "salePrice": 90,
+        "productVariations": [
+          {
+            "id": "black-m",
+            "attributeValues": {
+              "Color": "Black",
+              "Size": "M"
+            },
+            "price": 100,
+            "salePrice": 90,
+            "stock": 9
+          },
+          {
+            "id": "black-l",
+            "attributeValues": {
+              "Color": "Black",
+              "Size": "L"
+            },
+            "price": 120,
+            "salePrice": 100,
+            "stock": 5
+          }
+        ],
+        "stock": 14
+      },
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "countOrder": [
+    "movements",
+    "parents",
+    "subOrders",
+    "customerCopies",
+    "requests"
+  ],
+  "denials": [
+    {
+      "label": "omitted",
+      "message": "Select a valid product variation",
+      "revision": "063933220056.853344000",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "empty",
+      "message": "Select a valid product variation",
+      "revision": "063933220056.853344000",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "unknown",
+      "message": "Selected attributes do not match an available variation",
+      "revision": "063933220056.853344000",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "control": {
+    "subtotal": 90,
+    "paymentStatus": "pending",
+    "movement": {
+      "productId": "positive-parent",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -1,
+      "previous": 10,
+      "resulting": 9,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "nTit8ey7iSCbi72sp8sb",
+      "subOrderId": "nTit8ey7iSCbi72sp8sb_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797623262,
+        "_nanoseconds": 370000000
+      }
+    }
+  }
+}

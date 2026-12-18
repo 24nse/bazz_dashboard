@@ -3,8 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {randomUUID} = require('node:crypto');
-const {app,db,login,call,projectId} = require('./emulator_support');
-const evidence = 'phase_13_1_evidence';
+const {app,db,auth,email,password,login,call,projectId} = require('./emulator_support');
+const probeDisabled = process.argv.includes('--disabled-probe');
+const focused = probeDisabled || process.argv.includes('--positive-parent');
+const evidence = focused ? 'phase_13_1_verification' : 'phase_13_1_evidence';
 const report = {projectId, checks:[], conservation:[], documents:{}};
 const pass = name => { report.checks.push(name); console.log('PASS',name); };
 const reject = (promise,status='FAILED_PRECONDITION') =>
@@ -19,6 +21,89 @@ async function order(token,data) {
   if(body.error) throw Object.assign(Error(body.error.message),{status:body.error.status});
   assert.equal(response.status,200);
   return body.result;
+}
+
+// Run on a fresh suite, independently of the legacy zero-projection fixture.
+async function positiveParent() {
+  assert.equal(projectId, 'demo-lipsak-97e24');
+  const uid = 'customer';
+  await auth.createUser({uid, email:email(uid), password});
+  const token = await login(uid);
+  const storeId = 'store_01', productId = 'positive-parent', addressId = 'delivery';
+  const attributeValues = {Color:'Black', Size:'M'};
+  const item = {productId,storeId,quantity:1,selectedAttributes:attributeValues,expectedUnitPrice:90};
+  const requestId = randomUUID();
+  const submit = extra => order(token,{requestId,addressId,items:[{...item,...extra}]});
+  if (probeDisabled) {
+    await assert.rejects(submit({variationId:'black-m'}), {
+      status:'FAILED_PRECONDITION', message:'Order placement is disabled until the trusted checkout is enabled',
+    });
+    pass('Authenticated order hit the disabled checkout gate on a fresh emulator');
+    return;
+  }
+
+  const product = db.doc('Products/'+productId);
+  const customer = db.doc('Users/'+uid);
+  const batch = db.batch();
+  batch.create(db.doc('Stores/'+storeId), {name:'Test store',isActive:true});
+  batch.create(db.doc('AppSettings/global'), {
+    currency:'SAR',defaultTaxRate:0,standardShippingFee:0,freeShippingThreshold:0,
+  });
+  batch.create(customer,{id:uid});
+  batch.create(customer.collection('Addresses').doc(addressId), {
+    name:'Isolated customer',phone:'0500000000',street:'Test',postalCode:'12345',
+    city:'Test',state:'Test',country:'SA',
+  });
+  batch.create(product, {
+    title:'Positive parent',storeId,isActive:true,productType:'variable',price:100,salePrice:90,stock:15,
+    productVariations:[
+      {id:'black-m',attributeValues,price:100,salePrice:90,stock:10},
+      {id:'black-l',attributeValues:{...attributeValues,Size:'L'},price:120,salePrice:100,stock:5},
+    ],
+  });
+  await batch.commit();
+
+  const snapshot = async () => {
+    const doc = await product.get();
+    const [movements,parents,children,mirrors,requests] = await Promise.all([
+      product.collection('InventoryMovements').get(),db.collection('Orders').get(),
+      db.collectionGroup('SubOrders').get(),customer.collection('Orders').get(),
+      customer.collection('OrderRequests').get(),
+    ]);
+    return {revision:doc.updateTime.valueOf(),product:doc.data(),
+      counts:[movements,parents,children,mirrors,requests].map(s=>s.size)};
+  };
+  report.countOrder = ['movements','parents','subOrders','customerCopies','requests'];
+  const before = report.documents.before = await snapshot();
+  assert.deepEqual(before.counts,[0,0,0,0,0]);
+  assert.equal(before.product.salePrice,item.expectedUnitPrice);
+  assert.equal(before.product.stock,15);
+  report.denials = [];
+  for (const [label,extra,message] of [
+    ['omitted',{},'Select a valid product variation'],
+    ['empty',{variationId:''},'Select a valid product variation'],
+    ['unknown',{variationId:'unknown'},'Selected attributes do not match an available variation'],
+  ]) {
+    await assert.rejects(submit(extra),{status:'FAILED_PRECONDITION',message});
+    const after = await snapshot();
+    assert.deepEqual(after,before);
+    report.denials.push({label,message,revision:after.revision,counts:after.counts});
+    pass(label+' ID rejected with matching price and attributes, no writes');
+  }
+  // Same request ID and same inputs except for the valid ID.
+  const result = await submit({variationId:'black-m'});
+  const after = report.documents.valid = await snapshot();
+  assert.deepEqual(after.counts,[1,1,1,1,1]);
+  assert.deepEqual([result.subtotalAmount,result.paymentMethod,result.paymentStatus],[90,'COD','pending']);
+  assert.deepEqual([after.product.stock,...after.product.productVariations.map(row=>row.stock)],[14,9,5]);
+  const movement = (await product.collection('InventoryMovements').get()).docs[0].data();
+  assert.deepEqual([movement.type,movement.variationId,movement.delta,movement.previous,movement.resulting],
+    ['sale','black-m',-1,10,9]);
+  assert.equal(movement.parentOrderId,result.parentOrderId);
+  assert.equal(movement.subOrderId,result.subOrderIds[0]);
+  assert.equal((await customer.collection('OrderRequests').doc(requestId).get()).get('parentOrderId'),result.parentOrderId);
+  report.control = {subtotal:result.subtotalAmount,paymentStatus:result.paymentStatus,movement};
+  pass('Exact ID succeeds once at 90 with a single linked sale and pending COD');
 }
 
 async function main() {
@@ -214,13 +299,14 @@ async function main() {
   report.documents.final=await raw();
   report.movements=(await ledger()).docs.map(doc=>({id:doc.id,...doc.data()}));
 }
-main().catch(err=>{
+(focused ? positiveParent() : main()).catch(err=>{
   report.failure=err.stack;
   console.error(err);
   process.exitCode=1;
 }).finally(async()=>{
   fs.mkdirSync(evidence,{recursive:true});
-  fs.writeFileSync(evidence+'/order-inventory.json',JSON.stringify(report,null,2)+'\n');
+  const name = probeDisabled ? 'checkout-disabled' : focused ? 'positive-parent' : 'order-inventory';
+  fs.writeFileSync(evidence+'/'+name+'.json',JSON.stringify(report,null,2)+'\n');
   await app.delete();
 });
 
