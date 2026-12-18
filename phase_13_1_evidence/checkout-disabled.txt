@@ -1,0 +1,3 @@
+Isolated emulator session stopped. Read-back of the restored local test flags:
+ORDER_PLACEMENT_ENABLED=false
+DELIVERY_PRICING_CONFIGURED=false

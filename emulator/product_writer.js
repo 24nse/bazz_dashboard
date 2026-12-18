@@ -1,7 +1,8 @@
 'use strict';
 const {createHash} = require('node:crypto');
 const {FieldValue} = require('firebase-admin/firestore');
-const {attributeKeys, variationKeys, isVariable, proposedVariations, writeAliases} = require('./variations');
+const {attributeKeys, isVariable, rowsOf, proposedVariations, writeAliases} = require('./variations');
+const {inspectProduct, projectVariations, InvalidInventory} = require('./customer-order/inventory_projection');
 const {recordOpening} = require('./inventory');
 const {validateMedia, isolatedBucket, writeMedia, cleanMedia} = require('./product_media');
 
@@ -101,6 +102,13 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
     if (type !== 'variable' && data.variations !== undefined) fail('invalid-argument', 'Simple product cannot have variations');
     if (type === 'variable' && create && data.variations === undefined) fail('invalid-argument', 'Variations required');
     const definition = data.variations === undefined ? null : proposedVariations(before,data.variations,fail,fields);
+    if (type === 'variable') {
+      try {
+        if (!create) inspectProduct(before);
+        projectVariations(before, definition?.rows ?? rowsOf(before));
+      }
+      catch (error) { if (error instanceof InvalidInventory) fail('failed-precondition', error.message); throw error; }
+    }
     if (type !== 'variable' && (create || saleFields.some(k => Object.hasOwn(patch, k)))) {
       const price = patch.price ?? Number(value(before, 'price'));
       const sale = patch.salePrice ?? Number(value(before, 'salePrice') ?? 0);
@@ -152,18 +160,14 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
       if (create) Object.assign(next, {id, storeId, productType:type, isActive:true,
         isFeatured:false, createdAt:FieldValue.serverTimestamp(), description:patch.description ?? '',
         searchKeywords:patch.searchKeywords ?? []});
-      if (create && type === 'variable') {
-        // The current customer order handler accepts blank variation IDs through
-        // the simple branch. Leave the top-level fields unusable as an offer.
-        Object.assign(next, {stock:0, price:0, salePrice:0});
-      }
-      if (definition) {
-        const rows = definition.rows.map((row,index)=>{
+      if (type === 'variable') {
+        const rows = (definition?.rows ?? rowsOf(before)).map((row,index)=>{
           const url = urls['variation-' + index];
           return url ? {...row, image:url, ...(Object.hasOwn(row,'Image') ? {Image:url} : {})} : row;
         });
-        writeAliases(before,next,attributeKeys,definition.attributes);
-        writeAliases(before,next,variationKeys,rows);
+        if (definition) writeAliases(before,next,attributeKeys,definition.attributes);
+        try { Object.assign(next, projectVariations(before, rows)); }
+        catch (error) { if (error instanceof InvalidInventory) fail('failed-precondition', error.message); throw error; }
       }
       if (urls.thumbnail || Object.keys(urls).some(slot => slot.startsWith('gallery-'))) {
         const previousThumb = value(before, 'thumbnail') ?? '';

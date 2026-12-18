@@ -6,8 +6,10 @@ import sys
 
 customer = Path(sys.argv[1]).resolve()
 root = Path.cwd()
-scratch = root / 'build/phase_13/customer-contract'
-evidence = root / 'phase_13_evidence'
+alignment = '--alignment' in sys.argv[2:]
+phase = 'phase_13_1' if alignment else 'phase_13'
+scratch = root / 'build' / phase / 'customer-contract'
+evidence = root / (phase + '_evidence')
 scratch.mkdir(parents=True, exist_ok=True)
 shutil.copytree(customer / 'lib', scratch / 'lib', dirs_exist_ok=True)
 for filename in ('pubspec.yaml', 'pubspec.lock'):
@@ -22,7 +24,8 @@ shutil.copyfile(evidence / 'documents.json', scratch / 'variation_documents.json
 with (evidence / 'customer-contract.txt').open('w', encoding='utf-8') as proof:
     for command in (
         ['flutter', 'pub', 'get', '--offline'],
-        ['flutter', 'test', '--no-pub', '--reporter=expanded', 'test/variation_contract_test.dart'],
+        ['flutter', 'test', '--no-pub', '--reporter=expanded',
+         *(['--dart-define=PHASE_13_1=true'] if alignment else []), 'test/variation_contract_test.dart'],
     ):
         result = subprocess.run(['rtk', 'proxy', *command], cwd=scratch, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         output = result.stdout.decode('utf-8', 'replace')

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {randomUUID}=require('node:crypto');
 const {app,db,login,call,projectId}=require('./emulator_support');
-const report={projectId,handler:'Unmodified customer placeOrder',checks:[],conservation:[]};
+const report={projectId,handler:'Trusted customer placeOrder',checks:[],conservation:[]};
 const pass=name=>{report.checks.push(name);console.log('PASS',name);};
 
 async function order(token,data) {
@@ -137,15 +137,18 @@ async function main() {
   assert.equal((await ledger()).size,initialLedgerCount+during);
   assert.equal(total,initialTotal + 5 - 2 - 3 - 1 + 2 - 1 + 2 - 2 - 1);
   assert.equal((await summary()).total,total);
-  assert.equal(end.stock,0);
+  assert.equal(end.stock,total);
+  const sales=(await ledger()).docs.map(doc=>doc.data()).filter(row=>row.type==='sale');
+  assert.equal(sales.reduce((delta,row)=>delta+row.delta,0),-6);
+  assert.equal(sales.filter(row=>row.parentOrderId===result.parentOrderId).length,1);
   assert.deepEqual(end.productVariations.map(v=>v.id),initial.productVariations.map(v=>v.id));
   report.categoryEdges=(await db.collection('ProductCategory').where('productId','==',id).get()).docs
     .map(doc=>({path:doc.ref.path,...doc.data()}));
   assert.deepEqual(report.categoryEdges.map(edge=>edge.categoryId),[end.categoryId]);
   report.productPath=ref.path;report.before=initial.productVariations;report.after=end.productVariations;
-  report.computedTotal=total;report.storedGuard=end.stock;
+  report.computedTotal=total;report.storedAggregate=end.stock;
   report.replayedOrder=result.parentOrderId;report.firstReceivedQuantity=received.resulting;
-  pass('Variation totals conserved all deltas and sales; only manual adjustments entered movement history');
+  pass('Variation totals conserved all deltas and recorded each successful sale in movement history');
 }
 main().catch(error=>{report.failure=String(error.stack);console.error(report.failure);process.exitCode=1;})
   .finally(async()=>{

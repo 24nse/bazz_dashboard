@@ -1,0 +1,41 @@
+00:00 +0: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart
+00:00 +0: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: offers use nested stock, matching sale prices and exclude unavailable options
+00:00 +1: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: unavailable and malformed quantities cannot create a zero-price offer
+00:00 +2: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: ties choose stable ID and equal range endpoints remain one offer
+00:00 +3: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: maps canonical product attributes and variations
+00:00 +4: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: maps supported legacy casing and option aliases
+00:00 +5: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/variation_controller_test.dart
+00:02 +5: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/variation_controller_test.dart: derives options and disables unavailable values
+00:03 +6: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/variation_controller_test.dart: matches a variation only after all attributes are selected
+00:03 +7: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/variation_controller_test.dart: does not resolve an invalid or out-of-stock combination
+00:03 +8: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/variation_controller_test.dart: resets selection when a different product is opened
+00:03 +9: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart
+00:06 +9: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart: quantity cannot exceed the cached available stock
+00:06 +10: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart: cart lines keep different variations and stores separate
+00:07 +11: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart: switching sessions clears active state and restores scoped local carts
+00:07 +12: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart: malformed persisted items are ignored instead of crashing restoration
+00:07 +13: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/cart_controller_test.dart: variable products require and preserve the selected variation
+00:07 +14: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart
+00:09 +14: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: CategoryController catalog hierarchy builds top tabs and subcategories from loaded Firebase models
+00:09 +15: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: ProductController home selection uses only valid discounted in-stock products when discounts exist
+00:09 +16: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: ProductController home selection falls back to featured products without inventing a sale
+00:09 +17: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/order_controller_test.dart
+00:12 +17: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/order_controller_test.dart: stale order-list responses cannot replace the active account
+00:13 +18: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/order_controller_test.dart: account switching during checkout does not clean the new account cart
+00:13 +19: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/product_details_test.dart
+00:16 +19: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/product_details_test.dart: renders Firebase product data and adds the selected variation
+00:23 +20: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/product_details_test.dart: keeps the product details body laid out above the cart bar
+00:23 +21: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/product_details_test.dart: shows a missing-product state without demo content
+00:23 +22: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart
+00:27 +22: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart: (setUpAll)
+00:27 +22: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart: CartScreen displays empty state when cart is empty
+00:32 +23: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart: CartScreen renders all Stitch Screen 5 elements when items present
+00:35 +24: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart: uses a placeholder for an empty cart image
+00:35 +25: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/cart_screen_test.dart: (tearDownAll)
+00:35 +25: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/wishlist_screen_test.dart
+00:38 +25: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/wishlist_screen_test.dart: empty wishlist does not render demo products
+00:41 +26: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/wishlist_screen_test.dart: wishlist renders the current favorite product data
+00:43 +27: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/wishlist_screen_test.dart: user-scoped local favorites are isolated across sessions
+00:43 +28: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/store_screen_test.dart
+00:46 +28: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/screens/store_screen_test.dart: StoreScreen renders live category state and shared controls
+00:51 +29: All tests passed!

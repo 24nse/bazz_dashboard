@@ -1,0 +1,7 @@
+PASS Generated a sparse product, rejected invalid price, uploaded images and committed opening movements
+PASS Price edit retained variation IDs, image and current quantities
+PASS Trusted Stock In returned quantity 10 and displayed opening and manual history with total 13
+PASS Stock Out and actual customer sale updated stock; inventory refresh shows the split order and revised projection
+PASS Inventory and product shell fitted 900, 1024 and 1440 px in RTL
+PASS Cross-store direct history route failed closed
+Browser exceptions: [] Blocked: []

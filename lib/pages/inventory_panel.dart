@@ -8,7 +8,11 @@ import '../services/firebase_service.dart';
 import '../services/operator_session.dart';
 
 final _inventoryDetails = FutureProvider.family<Map<String, dynamic>, String>(
-  (ref, id) => FirebaseService.inventoryRequest('read', id, storeId: ref.watch(operatorProvider).storeId),
+  (ref, id) => FirebaseService.inventoryRequest(
+    'read',
+    id,
+    storeId: ref.watch(operatorProvider).storeId,
+  ),
   dependencies: [operatorProvider],
   retry: (_, _) => null,
 );
@@ -31,9 +35,12 @@ class _InventoryPanelState extends State<InventoryPanel> {
   String message = '';
   Map<String, Object?>? pending;
 
-  static const _field = 'h-11 w-full rounded-xl border-outline-variant/60 bg-surface';
-  static const _action = 'h-10 px-5 rounded-full bg-primary text-on-primary font-bold disabled:opacity-50';
+  static const _field =
+      'h-11 w-full rounded-xl border-outline-variant/60 bg-surface';
+  static const _action =
+      'h-10 px-5 rounded-full bg-primary text-on-primary font-bold disabled:opacity-50';
   static const _types = {
+    'sale': 'بيع للعميل',
     'stock-in': 'إضافة مخزون',
     'stock-out': 'سحب مخزون',
     'correction-in': 'تصحيح بالزيادة',
@@ -54,7 +61,8 @@ class _InventoryPanelState extends State<InventoryPanel> {
       });
       return;
     }
-    if (pending == null && !web.window.confirm('هل تريد تأكيد تعديل المخزون؟')) return;
+    if (pending == null && !web.window.confirm('هل تريد تأكيد تعديل المخزون؟'))
+      return;
     final id = component.productId;
     pending ??= {
       'variationId': variationId,
@@ -101,9 +109,11 @@ class _InventoryPanelState extends State<InventoryPanel> {
           pending = null;
         }
         message = switch (code) {
-          'permission-denied' || 'unauthenticated' => 'لا تملك صلاحية تعديل هذا المخزون',
+          'permission-denied' ||
+          'unauthenticated' => 'لا تملك صلاحية تعديل هذا المخزون',
           'invalid-argument' => 'تحقق من الكمية والسبب والتركيبة المختارة',
-          'failed-precondition' => 'الكمية غير كافية أو بيانات التركيبة غير صالحة',
+          'failed-precondition' =>
+            'الكمية غير كافية أو بيانات التركيبة غير صالحة',
           'already-exists' => 'معرّف الطلب مستخدم في حركة أخرى',
           'not-found' => 'المنتج غير موجود',
           _ => 'تعذر تأكيد النتيجة. أعد المحاولة بنفس الطلب',
@@ -120,7 +130,10 @@ class _InventoryPanelState extends State<InventoryPanel> {
     final result = context.watch(_inventoryDetails(component.productId));
     final details = result.asData?.value;
     final locked = busy || pending != null;
-    final skuById = {for (final row in details?['variations'] as List? ?? const []) row['id']: row['sku']};
+    final skuById = {
+      for (final row in details?['variations'] as List? ?? const [])
+        row['id']: row['sku'],
+    };
     return section(
       id: 'inventory-panel',
       classes:
@@ -130,7 +143,9 @@ class _InventoryPanelState extends State<InventoryPanel> {
           h2(classes: 'font-headline-sm font-bold', [
             Component.text(details?['title'] as String? ?? 'مخزون المنتج'),
           ]),
-          a(href: scope.link('./products'), classes: 'text-primary', [Component.text('إغلاق')]),
+          a(href: scope.link('./products'), classes: 'text-primary', [
+            Component.text('إغلاق'),
+          ]),
         ]),
         if (message.isNotEmpty)
           p(
@@ -140,7 +155,10 @@ class _InventoryPanelState extends State<InventoryPanel> {
             [Component.text(message)],
           ),
         if (result.isLoading)
-          p(attributes: {'role': 'status'}, [Component.text('جارٍ تحميل المخزون والحركات…')])
+          p(
+            attributes: {'role': 'status'},
+            [Component.text('جارٍ تحميل المخزون والحركات…')],
+          )
         else if (details == null)
           div([
             p(
@@ -158,7 +176,9 @@ class _InventoryPanelState extends State<InventoryPanel> {
             ),
           ])
         else ...[
-          p(id: 'inventory-total', [Component.text('المخزون الحالي: ${details['total'] ?? '—'}')]),
+          p(id: 'inventory-total', [
+            Component.text('المخزون الحالي: ${details['total'] ?? '—'}'),
+          ]),
           div(classes: 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4', [
             if (details['variable'] == true)
               label([
@@ -167,13 +187,18 @@ class _InventoryPanelState extends State<InventoryPanel> {
                   id: 'inventory-variant',
                   classes: _field,
                   disabled: locked,
-                  onChange: (values) => setState(() => variationId = values.firstOrNull ?? ''),
+                  onChange: (values) =>
+                      setState(() => variationId = values.firstOrNull ?? ''),
                   [
-                    option(value: '', selected: variationId.isEmpty, [Component.text('اختر')]),
+                    option(value: '', selected: variationId.isEmpty, [
+                      Component.text('اختر'),
+                    ]),
                     for (final row in details['variations'] as List)
-                      option(value: row['id'] as String, selected: variationId == row['id'], [
-                        Component.text('${row['sku']} · ${row['stock']}'),
-                      ]),
+                      option(
+                        value: row['id'] as String,
+                        selected: variationId == row['id'],
+                        [Component.text('${row['sku']} · ${row['stock']}')],
+                      ),
                   ],
                 ),
               ]),
@@ -183,10 +208,15 @@ class _InventoryPanelState extends State<InventoryPanel> {
                 id: 'inventory-type',
                 classes: _field,
                 disabled: locked,
-                onChange: (values) => setState(() => type = values.firstOrNull ?? 'stock-in'),
+                onChange: (values) =>
+                    setState(() => type = values.firstOrNull ?? 'stock-in'),
                 [
-                  for (final entry in _types.entries)
-                    option(value: entry.key, selected: type == entry.key, [Component.text(entry.value)]),
+                  for (final entry in _types.entries.where(
+                    (entry) => entry.key != 'sale',
+                  ))
+                    option(value: entry.key, selected: type == entry.key, [
+                      Component.text(entry.value),
+                    ]),
                 ],
               ),
             ]),
@@ -214,24 +244,42 @@ class _InventoryPanelState extends State<InventoryPanel> {
               ),
             ]),
           ]),
-          button(id: 'inventory-adjust', classes: _action, disabled: busy, onClick: () => _adjust(details), [
+          button(
+            id: 'inventory-adjust',
+            classes: _action,
+            disabled: busy,
+            onClick: () => _adjust(details),
+            [
+              Component.text(
+                busy
+                    ? 'جارٍ التسجيل…'
+                    : pending != null
+                    ? 'إعادة نفس الطلب'
+                    : 'تسجيل الحركة',
+              ),
+            ],
+          ),
+          h3(classes: 'font-bold', [
             Component.text(
-              busy
-                  ? 'جارٍ التسجيل…'
-                  : pending != null
-                  ? 'إعادة نفس الطلب'
-                  : 'تسجيل الحركة',
+              'حركات المخزون · المبيعات مسجلة منذ تفعيل هذا السجل',
             ),
           ]),
-          h3(classes: 'font-bold', [Component.text('آخر حركات المخزون اليدوية')]),
           if ((details['movements'] as List).isEmpty)
-            p([Component.text('لا توجد حركات يدوية لهذا المنتج')])
+            p([Component.text('لا توجد حركات لهذا المنتج')])
           else
             div(classes: 'overflow-x-auto', [
               table(classes: 'w-full min-w-[530px] text-right', [
                 thead(classes: 'bg-surface-container-low', [
                   tr([
-                    for (final h in ['الحركة', 'التركيبة', 'التغيير', 'السابق', 'الناتج', 'السبب', 'التاريخ'])
+                    for (final h in [
+                      'الحركة',
+                      'التركيبة',
+                      'التغيير',
+                      'السابق',
+                      'الناتج',
+                      'السبب',
+                      'التاريخ',
+                    ])
                       th(classes: 'p-2', [Component.text(h)]),
                   ]),
                 ]),
@@ -250,10 +298,20 @@ class _InventoryPanelState extends State<InventoryPanel> {
                           '${skuById[row['variationId']] ?? (row['variationId'] == '' ? '—' : row['variationId'])}',
                         ),
                       ]),
-                      for (final key in ['delta', 'previous', 'resulting', 'reason', 'createdAt'])
+                      for (final key in [
+                        'delta',
+                        'previous',
+                        'resulting',
+                        'reason',
+                        'createdAt',
+                      ])
                         td(classes: 'p-2', [
                           Component.text(
-                            key == 'reason' && row['type'] == 'opening' ? 'من النشر' : '${row[key]}',
+                            key == 'reason' && row['type'] == 'opening'
+                                ? 'من النشر'
+                                : key == 'reason' && row['type'] == 'sale'
+                                ? '${row['subOrderId'] ?? "بيع للعميل"}'
+                                : '${row[key]}',
                           ),
                         ]),
                     ]),

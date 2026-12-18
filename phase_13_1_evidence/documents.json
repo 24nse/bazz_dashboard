@@ -1,0 +1,279 @@
+{
+  "productPath": "Products/9826fb68-2fc4-4deb-b73b-36018d1729b0",
+  "final": {
+    "title": "منتج متغير من لوحة الإدارة",
+    "description": "",
+    "sku": "VARIABLE-WEB",
+    "categoryId": "men_shirts",
+    "searchKeywords": [],
+    "brand": {
+      "id": "nabdh",
+      "name": "نبض",
+      "image": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png"
+    },
+    "id": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+    "storeId": "store_01",
+    "productType": "variable",
+    "isActive": true,
+    "isFeatured": false,
+    "productAttributes": [
+      {
+        "name": "Color",
+        "values": [
+          "Black",
+          "White"
+        ]
+      },
+      {
+        "name": "Size",
+        "values": [
+          "M",
+          "L"
+        ]
+      }
+    ],
+    "thumbnail": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fthumbnail.png?alt=media&token=4dfb60ad-429e-4819-8af8-a5f0df676376",
+    "images": [
+      "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fthumbnail.png?alt=media&token=4dfb60ad-429e-4819-8af8-a5f0df676376"
+    ],
+    "createdAt": {
+      "_seconds": 1797621569,
+      "_nanoseconds": 63000000
+    },
+    "productVariations": [
+      {
+        "id": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+        "sku": "BLACK-M",
+        "price": 35.25,
+        "salePrice": 29.5,
+        "attributeValues": {
+          "Color": "Black",
+          "Size": "M"
+        },
+        "stock": 0,
+        "image": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fvariation-0.webp?alt=media&token=257e582d-2c7e-4d11-bcc7-0b48c0076630"
+      },
+      {
+        "id": "d5811198-bed6-4559-baad-abafd74432a6",
+        "sku": "BLACK-L",
+        "price": 31,
+        "salePrice": 0,
+        "attributeValues": {
+          "Color": "Black",
+          "Size": "L"
+        },
+        "stock": 3
+      },
+      {
+        "id": "49d3b0de-a505-425a-879d-b05725ead5bd",
+        "sku": "WHITE-M",
+        "price": 40,
+        "salePrice": 0,
+        "attributeValues": {
+          "Color": "White",
+          "Size": "M"
+        },
+        "stock": 0
+      }
+    ],
+    "salePrice": 0,
+    "price": 31,
+    "stock": 3
+  },
+  "created": {
+    "title": "منتج متغير من لوحة الإدارة",
+    "description": "",
+    "sku": "VARIABLE-WEB",
+    "categoryId": "men_shirts",
+    "searchKeywords": [],
+    "brand": {
+      "id": "nabdh",
+      "name": "نبض",
+      "image": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png"
+    },
+    "id": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+    "storeId": "store_01",
+    "productType": "variable",
+    "isActive": true,
+    "isFeatured": false,
+    "productAttributes": [
+      {
+        "name": "Color",
+        "values": [
+          "Black",
+          "White"
+        ]
+      },
+      {
+        "name": "Size",
+        "values": [
+          "M",
+          "L"
+        ]
+      }
+    ],
+    "productVariations": [
+      {
+        "id": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+        "sku": "BLACK-M",
+        "price": 32,
+        "salePrice": 27.5,
+        "attributeValues": {
+          "Color": "Black",
+          "Size": "M"
+        },
+        "stock": 8,
+        "image": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fvariation-0.webp?alt=media&token=257e582d-2c7e-4d11-bcc7-0b48c0076630"
+      },
+      {
+        "id": "d5811198-bed6-4559-baad-abafd74432a6",
+        "sku": "BLACK-L",
+        "price": 31,
+        "salePrice": 0,
+        "attributeValues": {
+          "Color": "Black",
+          "Size": "L"
+        },
+        "stock": 3
+      },
+      {
+        "id": "49d3b0de-a505-425a-879d-b05725ead5bd",
+        "sku": "WHITE-M",
+        "price": 40,
+        "salePrice": 0,
+        "attributeValues": {
+          "Color": "White",
+          "Size": "M"
+        },
+        "stock": 0
+      }
+    ],
+    "stock": 11,
+    "price": 32,
+    "salePrice": 27.5,
+    "thumbnail": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fthumbnail.png?alt=media&token=4dfb60ad-429e-4819-8af8-a5f0df676376",
+    "images": [
+      "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F9826fb68-2fc4-4deb-b73b-36018d1729b0%2Fcf5bafa4-28b4-4011-a16c-2e4d6bf000d1%2Fthumbnail.png?alt=media&token=4dfb60ad-429e-4819-8af8-a5f0df676376"
+    ],
+    "createdAt": {
+      "_seconds": 1797621569,
+      "_nanoseconds": 63000000
+    }
+  },
+  "movements": [
+    {
+      "id": "manual-3f6c137a-a40c-4272-b6ae-2fcf43b101ac",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+      "type": "stock-out",
+      "delta": -1,
+      "previous": 10,
+      "resulting": 9,
+      "reason": "تصحيح الكمية المتاحة",
+      "operatorUid": "owner-a",
+      "payloadHash": "8130db0ee5308edc163d7e543e5ec1f3b9aebc43ed3091a1a7a05da8f3eeb84d",
+      "createdAt": {
+        "_seconds": 1797621574,
+        "_nanoseconds": 760000000
+      }
+    },
+    {
+      "id": "manual-89c61491-bf1e-4ec0-9816-1f52ce31fe92",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+      "type": "stock-in",
+      "delta": 2,
+      "previous": 8,
+      "resulting": 10,
+      "reason": "استلام شحنة جديدة",
+      "operatorUid": "owner-a",
+      "payloadHash": "51413307b07750a0fc1ec3df8e68c9d42e6329382b08b21b7b6c412132027e56",
+      "createdAt": {
+        "_seconds": 1797621574,
+        "_nanoseconds": 167000000
+      }
+    },
+    {
+      "id": "opening-2a4520e3-a13b-4880-802c-0e0e7fda259b",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+      "type": "opening",
+      "delta": 8,
+      "previous": 0,
+      "resulting": 8,
+      "reason": "Opening stock at publication",
+      "operatorUid": "owner-a",
+      "createdAt": {
+        "_seconds": 1797621569,
+        "_nanoseconds": 63000000
+      }
+    },
+    {
+      "id": "opening-49d3b0de-a505-425a-879d-b05725ead5bd",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "49d3b0de-a505-425a-879d-b05725ead5bd",
+      "type": "opening",
+      "delta": 0,
+      "previous": 0,
+      "resulting": 0,
+      "reason": "Opening stock at publication",
+      "operatorUid": "owner-a",
+      "createdAt": {
+        "_seconds": 1797621569,
+        "_nanoseconds": 63000000
+      }
+    },
+    {
+      "id": "opening-d5811198-bed6-4559-baad-abafd74432a6",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "d5811198-bed6-4559-baad-abafd74432a6",
+      "type": "opening",
+      "delta": 3,
+      "previous": 0,
+      "resulting": 3,
+      "reason": "Opening stock at publication",
+      "operatorUid": "owner-a",
+      "createdAt": {
+        "_seconds": 1797621569,
+        "_nanoseconds": 63000000
+      }
+    },
+    {
+      "id": "sale-848140c8d661983489c435b20d6ddb3380e6f9c8f1c70e977fa2f51669f5133e",
+      "productId": "9826fb68-2fc4-4deb-b73b-36018d1729b0",
+      "storeId": "store_01",
+      "variationId": "2a4520e3-a13b-4880-802c-0e0e7fda259b",
+      "type": "sale",
+      "delta": -9,
+      "previous": 9,
+      "resulting": 0,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "FdwAAXMK023LFHwfhUOJ",
+      "subOrderId": "FdwAAXMK023LFHwfhUOJ_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797621575,
+        "_nanoseconds": 423000000
+      }
+    }
+  ],
+  "objects": [
+    {
+      "path": "ProductMedia/store_01/9826fb68-2fc4-4deb-b73b-36018d1729b0/cf5bafa4-28b4-4011-a16c-2e4d6bf000d1/thumbnail.png",
+      "contentType": "image/png",
+      "size": 132,
+      "sha256": "a99659e0919f55e8ab1f70975fc3cf93a80327863cd570ab91492ec8e6b91104"
+    },
+    {
+      "path": "ProductMedia/store_01/9826fb68-2fc4-4deb-b73b-36018d1729b0/cf5bafa4-28b4-4011-a16c-2e4d6bf000d1/variation-0.webp",
+      "contentType": "image/webp",
+      "size": 72,
+      "sha256": "c608ce0f41be9564fe064a77c4b36403b2d6c525898cc78fbc1307f66f1c01dc"
+    }
+  ]
+}

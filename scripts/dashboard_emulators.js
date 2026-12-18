@@ -30,13 +30,14 @@ fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolate
 for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js']) {
   fs.copyFileSync(path.join('emulator', file), path.join(source, file));
 }
-if (testOrders) {
+{
+  // Build the authoritative projection even when checkout is disabled.
   const tsconfig = path.join(customer,'functions','tsconfig.json');
   const compiler = path.join(installed,'typescript','bin','tsc');
   const built = spawnSync(process.execPath,[compiler,'--project',tsconfig,'--outDir',path.join(source,'customer-order')],
     {stdio:'inherit'});
-  if (built.status !== 0) throw Error('Unchanged customer Functions build failed');
-  fs.writeFileSync(path.join(source,'orders-and-dashboard.js'),
+  if (built.status !== 0) throw Error('Customer Functions build failed');
+  if (testOrders) fs.writeFileSync(path.join(source,'orders-and-dashboard.js'),
     "module.exports={...require('./dashboard'),...require('./customer-order/index')};\n");
 }
 fs.writeFileSync(path.join(source,'.env.local'),

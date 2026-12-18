@@ -2,8 +2,9 @@
 
 const {createHash} = require('node:crypto');
 const {FieldValue} = require('firebase-admin/firestore');
-const {variationKeys, first, rowsOf, variationId, quantityOf, withQuantity, totalStock,
-  isVariable, cents, writeAliases} = require('./variations');
+const {first, rowsOf, variationId, quantityOf, totalStock,
+  isVariable} = require('./variations');
+const {inspectProduct, projectVariations, withStock, setFields, stockKeys, InvalidInventory} = require('./customer-order/inventory_projection');
 
 function movement(tx, ref, {productId, storeId, variationId, type, delta, previous, resulting,
   reason, operatorUid, payloadHash}) {
@@ -79,27 +80,26 @@ async function inventory(db, actor, data, {fail, deny, docId, fields, valid}) {
       if (existing.get('payloadHash') !== payloadHash) fail('already-exists','Movement ID was used for another request');
       return {id:movementRef.id, previous:existing.get('previous'), resulting:existing.get('resulting'), replayed:true};
     }
-    const variable = isVariable(item);
-    const rows = rowsOf(item);
+    let current;
+    try { current = inspectProduct(item); }
+    catch (error) { if (error instanceof InvalidInventory) fail('failed-precondition', error.message); throw error; }
+    const {variable, rows} = current;
     if (variable !== (variation !== '')) fail('invalid-argument','Select the correct stock target');
-    const matches = rows.map((row,i)=>variationId(row)===variation?i:-1).filter(i=>i>=0);
-    if (variable && matches.length !== 1) fail('failed-precondition','Variation stock target missing or ambiguous');
-    const target = variable ? rows[matches[0]] : item;
-    const previous = quantityOf(target);
+    const target = rows.find(row => row.id === variation);
+    if (variable && !target) fail('failed-precondition','Variation stock target missing');
+    const previous = variable ? target.stock : current.stock;
     const resulting = previous + delta;
     if (!Number.isSafeInteger(resulting) || resulting < 0) fail('failed-precondition','Insufficient or invalid stock');
-    if (variable && resulting > 0 && !(cents(Number(first(target,['price','Price']))) > 0)) {
+    if (target && resulting > 0 && target.priceCents <= 0) {
       fail('failed-precondition','Set a valid variation price before stocking');
     }
     const updates = {};
     if (variable) {
-      const updated = rows.slice();
-      updated[matches[0]] = withQuantity(target,resulting);
-      if (!Number.isSafeInteger(totalStock(updated))) fail('failed-precondition','Invalid total inventory');
-      writeAliases(item, updates, variationKeys, updated);
+      const updated = rows.map(row => row.id === variation ? withStock(row.raw, resulting) : row.raw);
+      try { Object.assign(updates, projectVariations(item, updated)); }
+      catch (error) { if (error instanceof InvalidInventory) fail('failed-precondition', error.message); throw error; }
     } else {
-      const key = item.stock !== undefined ? 'stock' : item.Stock !== undefined ? 'Stock' : 'stock';
-      updates[key] = resulting;
+      setFields(item, updates, stockKeys, resulting);
     }
     tx.update(ref, updates);
     movement(tx, movementRef, {productId:ref.id,storeId:owner,variationId:variation,type,delta,previous,resulting,

@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:lipsk/common/widgets/products/product_cards/product_card_vertical.dart';
+import 'package:lipsk/features/shop/screens/product_details/widgets/product_meta_data.dart';
 // Run in the isolated customer test copy using the original customer Firebase model factories.
 import 'dart:convert';
 import 'dart:io';
@@ -33,6 +36,7 @@ dynamic field(Map<String, dynamic> value) {
 Map<String, dynamic> fields(Map<String, dynamic> data) =>
     data.map((key, value) => MapEntry(key,field(value)));
 
+const alignment = bool.fromEnvironment('PHASE_13_1');
 const namespace = 'demo-lipsak-97e24';
 const base = 'http://127.0.0.1:8080/v1/projects/$namespace/databases/(default)/documents';
 
@@ -92,11 +96,15 @@ void main() {
   final id = path.split('/').last;
   late Map<String, dynamic> data;
   late ProductModel product;
+  late ProductModel sample;
 
   setUpAll(() async {
     final doc = await readJson('/$path');
     data = fields(doc['fields']);
     product = ProductModel.fromJson(data, id: id);
+    sample = alignment
+        ? ProductModel.fromJson(Map<String, dynamic>.from(snapshot['created']), id: id)
+        : product;
   });
 
   test('The customer product model and category query resolve the browser product', () async {
@@ -108,37 +116,46 @@ void main() {
     expect(product.productVariations, hasLength(3));
     expect(product.productVariations.map((v) => v.id),
       (snapshot['created']['productVariations'] as List).map((v) => v['id']));
-    expect(product.stock, 0);
+    expect(product.stock, alignment ? 3 : 0);
     expect(data['createdAt'], isA<Timestamp>());
-    expect(ProductController().productPrice(product), '—');
+    if (alignment) {
+      expect(product.catalogPrice, 31);
+      expect(product.availablePriceRange, (31.0, 31.0));
+      expect(product.productVariations.first.stock, 0);
+      expect(sample.availablePriceRange, (27.5, 31.0));
+      expect(sample.matchesCatalogPrice(27.5, 30), isTrue);
+      expect(product.matchesCatalogPrice(27.5, 30), isFalse);
+    } else {
+      expect(ProductController().productPrice(product), '—');
+    }
     final edges = await query('ProductCategory', 'categoryId', product.categoryId);
     expect(edges.entries.map((e) => ProductCategoryModel.fromJson(e.value, id: e.key))
         .where((edge) => edge.productId == id), hasLength(1));
   });
 
   test('Exact matching, selected prices and out-of-stock options use current controller behavior', () {
-    final choices = VariationController()..initForProduct(product);
-    choices.onAttributeSelected(product, 'Color', 'Black');
-    expect(choices.hasValidSelectionFor(product), false);
-    choices.onAttributeSelected(product, 'Size', 'M');
-    final row = choices.selectedVariationFor(product)!;
+    final choices = VariationController()..initForProduct(sample);
+    choices.onAttributeSelected(sample, 'Color', 'Black');
+    expect(choices.hasValidSelectionFor(sample), false);
+    choices.onAttributeSelected(sample, 'Size', 'M');
+    final row = choices.selectedVariationFor(sample)!;
     expect(row.sku, 'BLACK-M');
-    expect(choices.effectivePriceFor(product), 29.5);
-    expect(choices.originalPriceFor(product), 35.25);
-    expect(choices.stockFor(product), row.stock);
-    expect(choices.discountPercentFor(product), 16);
-    choices.initForProduct(product, forceReset: true);
-    choices.onAttributeSelected(product, 'Color', 'black');
-    choices.onAttributeSelected(product, 'Size', 'M');
-    expect(choices.selectedVariationFor(product), isNull);
-    choices.initForProduct(product, forceReset: true);
-    choices.onAttributeSelected(product, 'Color', 'White');
-    expect(choices.isAttributeValueAvailable(product, 'Size', 'M'), false);
-    expect(choices.isAttributeValueAvailable(product, 'Size', 'L'), false);
-    choices.onAttributeSelected(product, 'Size', 'M');
-    expect(choices.selectedVariationFor(product)?.stock, 0);
-    choices.onAttributeSelected(product, 'Size', 'L');
-    expect(choices.selectedVariationFor(product), isNull);
+    expect(choices.effectivePriceFor(sample), alignment ? 27.5 : 29.5);
+    expect(choices.originalPriceFor(sample), alignment ? 32 : 35.25);
+    expect(choices.stockFor(sample), row.stock);
+    expect(choices.discountPercentFor(sample), alignment ? 14 : 16);
+    choices.initForProduct(sample, forceReset: true);
+    choices.onAttributeSelected(sample, 'Color', 'black');
+    choices.onAttributeSelected(sample, 'Size', 'M');
+    expect(choices.selectedVariationFor(sample), isNull);
+    choices.initForProduct(sample, forceReset: true);
+    choices.onAttributeSelected(sample, 'Color', 'White');
+    expect(choices.isAttributeValueAvailable(sample, 'Size', 'M'), false);
+    expect(choices.isAttributeValueAvailable(sample, 'Size', 'L'), false);
+    choices.onAttributeSelected(sample, 'Size', 'M');
+    expect(choices.selectedVariationFor(sample)?.stock, 0);
+    choices.onAttributeSelected(sample, 'Size', 'L');
+    expect(choices.selectedVariationFor(sample), isNull);
   });
 
   test('The original cart controller uses stable variation identity and the selected sale price', () async {
@@ -148,22 +165,52 @@ void main() {
     final choices = Get.put(VariationController());
     addTearDown(() => Get.delete<VariationController>());
     final cart = CartController(remoteSyncEnabled: false);
-    choices.initForProduct(product);
-    expect(cart.addToCart(product), false);
-    choices.onAttributeSelected(product, 'Color', 'Black');
-    choices.onAttributeSelected(product, 'Size', 'M');
-    final first = choices.selectedVariationFor(product)!;
-    expect(cart.addToCart(product), true);
+    choices.initForProduct(sample);
+    expect(cart.addToCart(sample), false);
+    choices.onAttributeSelected(sample, 'Color', 'Black');
+    choices.onAttributeSelected(sample, 'Size', 'M');
+    final first = choices.selectedVariationFor(sample)!;
+    expect(cart.addToCart(sample), true);
     expect(cart.cartItems.single.variationId, first.id);
-    expect(cart.cartItems.single.price, 29.5);
+    expect(cart.cartItems.single.price, alignment ? 27.5 : 29.5);
     expect(cart.cartItems.single.image, first.image);
-    choices.onAttributeSelected(product, 'Size', 'L');
-    final second = choices.selectedVariationFor(product)!;
-    expect(cart.addToCart(product), true);
+    choices.onAttributeSelected(sample, 'Size', 'L');
+    final second = choices.selectedVariationFor(sample)!;
+    expect(cart.addToCart(sample), true);
     expect(cart.cartItems.last.variationId, second.id);
     expect(cart.cartItems.first.cartKey, isNot(cart.cartItems.last.cartKey));
     expect(cart.cartItems.last.price, 31);
   });
+
+  if (alignment) {
+    testWidgets('Real dashboard product displays starting price, details range and selected offer', (tester) async {
+      final catalog = ProductController();
+      final choices = Get.put(VariationController())..initForProduct(sample);
+      addTearDown(Get.reset);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(
+        child: Column(children: [
+          TProductCardVertical(image: '', title: sample.title, brand: sample.brand.name,
+              price: catalog.productPrice(sample), originalPrice: catalog.originalPrice(sample)),
+          ProductMetaData(product: sample),
+        ]),
+      ))));
+      expect(find.textContaining('يبدأ من'), findsOneWidget);
+      expect(find.text('\$27.50 – \$31.00'), findsOneWidget);
+      choices.onAttributeSelected(sample, 'Color', 'Black');
+      choices.onAttributeSelected(sample, 'Size', 'M');
+      await tester.pump();
+      expect(find.text('\$27.50'), findsOneWidget);
+      expect(find.text('\$32.00'), findsWidgets);
+    });
+
+    testWidgets('An unavailable variable product never shows a zero-price offer', (tester) async {
+      const unavailable = ProductModel(id: 'unavailable', title: 'Unavailable', productType: 'variable',
+          productVariations: [ProductVariationModel(id: 'out', price: 20, stock: 0)]);
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ProductMetaData(product: unavailable))));
+      expect(find.text('غير متوفر'), findsOneWidget);
+      expect(find.text('\$0.00'), findsNothing);
+    });
+  }
 
   test('The Flutter image decoder reads a real variation Storage object', () async {
     final image = product.productVariations.first.image;

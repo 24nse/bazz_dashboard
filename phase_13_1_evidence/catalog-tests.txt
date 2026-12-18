@@ -1,0 +1,11 @@
+00:00 +0: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart
+00:00 +0: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: offers use nested stock, matching sale prices and exclude unavailable options
+00:00 +1: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: unavailable and malformed quantities cannot create a zero-price offer
+00:00 +2: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: ties choose stable ID and equal range endpoints remain one offer
+00:00 +3: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: maps canonical product attributes and variations
+00:00 +4: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/models/product_model_test.dart: maps supported legacy casing and option aliases
+00:00 +5: loading C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart
+00:02 +5: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: CategoryController catalog hierarchy builds top tabs and subcategories from loaded Firebase models
+00:02 +6: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: ProductController home selection uses only valid discounted in-stock products when discounts exist
+00:02 +7: C:/Users/TYC/AndroidStudioProjects/bazz_dashboard/build/phase_13_1/customer/test/features/shop/controllers/catalog_controller_test.dart: ProductController home selection falls back to featured products without inventing a sale
+00:02 +8: All tests passed!

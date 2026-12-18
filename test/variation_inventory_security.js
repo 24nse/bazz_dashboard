@@ -61,12 +61,13 @@ async function main(){
   await run('owner-a',{...create,media:[image,{...image,slot:'variation-0'}]});
   const first=await ref.get();
   assert.equal(first.get('productType'),'variable');
-  assert.equal(first.get('stock'),0);
-  assert.equal(first.get('price'),0);
+  assert.equal(first.get('stock'),6);
+  assert.equal(first.get('price'),25.25);
+  assert.equal(first.get('salePrice'),19.5);
   assert.equal((await ref.collection('InventoryMovements').get()).size,2);
   let reply=await fetch(first.get('productVariations')[0].image);
   assert.equal(reply.status,200);await reply.arrayBuffer();
-  pass('Authorized variable write created private openings and a valid variation image');
+  pass('Authorized variable write created the matching price projection, aggregate stock, private openings and a valid variation image');
 
   const current=()=>run('owner-a',{operation:'inventory',action:'read',id,storeId:'store_01'});
   for(const who of ['owner-b','customer','revoked'])
