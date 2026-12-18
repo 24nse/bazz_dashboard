@@ -1,0 +1,15 @@
+✔ Emulator mode cannot connect from a non-loopback host (6.5571ms)
+✔ Canonical paths only, with no cross-collection IDs (2.0835ms)
+✔ A scoped permission error is propagated once without REST or another collection (2.7925ms)
+✔ The login bridge refuses a production host without initializing any SDK (3.3473ms)
+✔ No management read or assignment leaves the signed-out browser (1.4829ms)
+✔ Product upload fails closed on a non-loopback host (1.8606ms)
+✔ Signed-out product upload stops before reading files or making a request (1.7781ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.7632

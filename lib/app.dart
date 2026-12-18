@@ -9,6 +9,7 @@ import 'services/operator_session.dart';
 import 'components/sidebar.dart';
 import 'pages/add_product_page.dart';
 import 'pages/dashboard_page.dart';
+import 'pages/catalog_page.dart';
 import 'pages/products_page.dart';
 
 class App extends StatelessComponent {
@@ -46,6 +47,12 @@ class _SessionGate extends StatelessComponent {
                 a(href: './', [Component.text('الصفحة غير موجودة · العودة للرئيسية')]),
               ]),
               routes: [
+                for (final catalog in CatalogModule.values)
+                  Route(
+                    path: '/${catalog.route}',
+                    title: catalog.title,
+                    builder: (context, state) => CatalogPage(key: ValueKey(catalog), module: catalog),
+                  ),
                 Route(
                   path: '/',
                   title: 'لوحة التحكم الإدارية | متجر نبض',
@@ -61,9 +68,9 @@ class _SessionGate extends StatelessComponent {
                   title: 'إضافة منتج جديد | متجر نبض',
                   builder: (context, state) {
                     final id = state.queryParams['id'];
-                    if (!operator.admin && id == null) {
+                    if (id != null && id.trim().isEmpty) {
                       return main_(id: 'route-denied', classes: 'p-space-xl', [
-                        Component.text('إضافة المنتجات غير متاحة'),
+                        Component.text('معرّف المنتج مطلوب'),
                       ]);
                     }
                     return AddProductPage(key: ValueKey(id), productId: id);

@@ -1,0 +1,11 @@
+i  emulators: Starting emulators: auth, functions, firestore, storage
+i  emulators: Detected demo project ID "demo-lipsak-97e24", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
++  firestore: Firestore Emulator was started in standard edition.
+!  functions: Your requested "node" version "20" doesn't match your global version "26". Using node@26 from host.
++  functions: Loaded functions definitions from source: dashboardOperator.
++  functions[me-central1-dashboardOperator]: http function initialized (http://127.0.0.1:5001/demo-lipsak-97e24/me-central1/dashboardOperator).
+│ ✔  All emulators ready! It is now safe to connect your app. │
+│ Authentication │ 127.0.0.1:9099 │
+│ Functions      │ 127.0.0.1:5001 │
+│ Firestore      │ 127.0.0.1:8080 │
+│ Storage        │ 127.0.0.1:9199 │

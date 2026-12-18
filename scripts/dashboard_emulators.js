@@ -12,6 +12,13 @@ fs.mkdirSync(source, {recursive: true});
 for (const name of ['firestore.rules', 'storage.rules']) {
   fs.copyFileSync(path.join(customer, name), path.join(root, name));
 }
+// Exclude one new prefix from the legacy catch-all read grant. No customer rule file is changed.
+const storageRules = fs.readFileSync(path.join(root,'storage.rules'),'utf8');
+const oldGrant = 'match /{folder}/{allPaths=**} {\n      allow read: if true;';
+const revisedGrant = oldGrant.replace('if true', "if folder != 'ProductMedia'");
+const normalizedRules = storageRules.replace(/\r\n/g, '\n');
+if (normalizedRules.split(oldGrant).length !== 2) throw Error('Review customer Storage rules before staging the overlay');
+fs.writeFileSync(path.join(root,'storage.rules'), normalizedRules.replace(oldGrant,revisedGrant));
 const modules = path.join(source, 'node_modules');
 const installed = path.join(customer, 'functions/node_modules');
 if (!fs.existsSync(modules)) fs.symlinkSync(installed, modules, 'junction');
@@ -19,7 +26,9 @@ if (fs.realpathSync(modules) !== fs.realpathSync(installed)) throw Error('Unexpe
 const {dependencies} = JSON.parse(fs.readFileSync(path.join(customer, 'functions/package.json')));
 fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolated-dashboard',
   private:true, main:'dashboard.js', engines:{node:'20'}, dependencies}));
-fs.copyFileSync('emulator/dashboard.js', path.join(source, 'dashboard.js'));
+for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js']) {
+  fs.copyFileSync(path.join('emulator', file), path.join(source, file));
+}
 const local = port => ({host:'127.0.0.1', port});
 fs.writeFileSync(path.join(root,'firebase.json'), JSON.stringify({
   functions:{source:'functions'}, firestore:{rules:'firestore.rules'}, storage:{rules:'storage.rules'},

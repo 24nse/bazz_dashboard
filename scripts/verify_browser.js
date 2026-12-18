@@ -6,7 +6,9 @@ const os = require('node:os');
 const {spawn} = require('node:child_process');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const evidence = 'phase_12_2_evidence';
+const catalogOnly = process.argv.includes('--catalog');
+const productOnly = process.argv.includes('--products');
+const evidence = productOnly ? 'phase_12_4_evidence' : catalogOnly ? 'phase_12_3_evidence' : 'phase_12_2_evidence';
 fs.mkdirSync(evidence, {recursive:true});
 const profile = fs.mkdtempSync(path.join(os.tmpdir(),'jaspr-qa-'));
 const root = 'http://127.0.0.1:19442/bazz_dashboard/';
@@ -32,6 +34,8 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/
   '--disable-component-update','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'
 ],{stdio:['ignore','ignore','ignore','pipe','pipe']});
 let seq=0,sessionId,buffer='';
+let nextDecision;
+const confirmNext = accept => { nextDecision = accept; };
 const pending = new Map();
 const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const watchdog = setTimeout(()=>{chrome.kill();server.close();process.exitCode=1},300000);
@@ -53,15 +57,21 @@ function onMessage({id,result,error,method,params}) {
   } else if(method==='Fetch.requestPaused'){
     const {requestId,request}=params;
     const u=new URL(request.url);
-    if (u.hostname==='127.0.0.1' && u.port==='5001' && request.method==='POST') {
+    if (u.hostname==='127.0.0.1' && u.port==='5001' && request.method==='POST' && request.postData) {
       const data=JSON.parse(request.postData).data;
-      log.operations.push({operation:data.operation, scope:data.allStores?'platform':data.storeId, id:data.id});
+      log.operations.push({operation:data.operation, scope:data.allStores?'platform':data.storeId,
+        id:data.id, collection:data.collection, action:data.action});
     }
     const allowed=(u.hostname==='127.0.0.1'&&['19442','8080','9099','9199','5001'].includes(u.port)) ||
       (request.method==='GET' && u.protocol==='https:' && assets.includes(u.hostname));
     if (!allowed) log.blocked.push(u.origin);
     cmd(allowed?'Fetch.continueRequest':'Fetch.failRequest',
       allowed?{requestId}:{requestId,errorReason:'BlockedByClient'}).catch(()=>{});
+  } else if(method==='Page.javascriptDialogOpening'){
+    log.dialogs ??= [];
+    log.dialogs.push({type:params.type,accept:nextDecision??false,expected:nextDecision!==undefined});
+    cmd('Page.handleJavaScriptDialog',{accept:nextDecision??false}).catch(()=>{});
+    nextDecision=undefined;
   } else if(method==='Runtime.exceptionThrown'){
     log.exceptions.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
   } else if(method==='Runtime.consoleAPICalled'){
@@ -239,6 +249,24 @@ async function run(){
   for(const name of ['Page','Runtime','Network','Fetch'])await cmd(name+'.enable');
   log.chrome=(await cmd('Browser.getVersion')).product;
   await resize(1440);
+  if (productOnly) {
+    await require('./verify_product_browser')({
+      assert, fs, path, evidence, actors, log, cmd, evaluate, until, capture, pass, resize,
+      navigate, signIn, logout, signedOut, denied, wait, confirmNext,
+    });
+    assert.deepEqual(log.exceptions, []);
+    assert.deepEqual(log.blocked, []);
+    return;
+  }
+  if (catalogOnly) {
+    await require('./verify_catalog_browser')({
+      assert, fs, path, evidence, actors, log, cmd, evaluate, until, capture, pass, resize,
+      navigate, signIn, logout, signedOut, denied, wait,
+    });
+    assert.deepEqual(log.exceptions, []);
+    assert.deepEqual(log.blocked, []);
+    return;
+  }
   await cmd('Page.navigate',{url:root});
   await until(signedOut);
   assert(!await evaluate(()=>!!document.querySelector('aside,header,table')));

@@ -74,7 +74,7 @@ class ProductsPage extends StatelessComponent {
                 span([Component.text(isLoading ? 'جارٍ المزامنة...' : 'مزامنة مع Firebase')]),
               ],
             ),
-            if (operator.admin) a(
+            a(
               classes:
                   'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 active:scale-95 transition-all',
               href: operator.link('./add-product'),
@@ -256,7 +256,7 @@ class ProductsPage extends StatelessComponent {
             ]),
 
             div(classes: 'flex items-center gap-2', [
-              if (operator.admin) a(
+              a(
                 classes:
                     'h-11 px-4 rounded-full bg-primary text-on-primary hover:bg-primary-container text-body-sm font-bold flex items-center gap-1.5 shadow-sm transition-all',
                 href: operator.link('./add-product'),
@@ -350,7 +350,7 @@ class ProductsPage extends StatelessComponent {
                                 Component.text(query.trim().isNotEmpty ? 'لا توجد نتائج مطابقة للبحث' : 'لا توجد منتجات في هذا النطاق'),
                               ]),
                             ]),
-                            if (operator.admin) a(
+                            a(
                               classes:
                                   'mt-1 px-5 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all',
                               href: operator.link('./add-product'),

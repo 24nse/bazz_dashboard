@@ -24,7 +24,7 @@ class QuickActions extends StatelessComponent {
         ]),
         div(classes: 'grid grid-cols-1 gap-2.5', [
           // Quick Action: Add New Product (Always active in MVP)
-          if (operator.admin && flags.isEnabled(AppFeature.productsInventory))
+          if (flags.isEnabled(AppFeature.productsInventory))
             a(
               classes:
                   'w-full flex items-center justify-between p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 text-primary transition-all group shadow-sm',

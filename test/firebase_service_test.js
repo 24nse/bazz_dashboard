@@ -31,7 +31,8 @@ function bridge(hostname) {
     }},
   };
   vm.runInNewContext(fs.readFileSync('web/firebase.js','utf8'),context);
-  return {read:context.window.readCatalog,request:context.window.dashboardRequest,calls,rejected};
+  return {read:context.window.readCatalog,request:context.window.dashboardRequest,
+    sendProduct:context.window.sendDashboardProduct,calls,rejected};
 }
 
 test('Emulator mode cannot connect from a non-loopback host',async()=>{
@@ -70,6 +71,20 @@ test('The login bridge refuses a production host without initializing any SDK',a
 test('No management read or assignment leaves the signed-out browser',async()=>{
   const {request,calls}=bridge('localhost');
   assert.deepEqual(JSON.parse(await request('{"operation":"products","allStores":true}')),{error:'unauthenticated'});
-  assert.deepEqual(JSON.parse(await request('{"operation":"membership","action":"grant"}')),{error:'unavailable'});
+  assert.deepEqual(JSON.parse(await request('{"operation":"membership","action":"grant"}')),{error:'unauthenticated'});
+  assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
+});
+
+test('Product upload fails closed on a non-loopback host', async () => {
+  const {sendProduct,calls}=bridge('dashboard.example');
+  const response=await new Promise(resolve=>sendProduct('{"operation":"saveProduct","slots":[]}',[],()=>{},resolve));
+  assert.deepEqual(JSON.parse(response),{error:'unavailable'});
+  assert.deepEqual(calls,[]);
+});
+
+test('Signed-out product upload stops before reading files or making a request', async () => {
+  const {sendProduct,calls}=bridge('localhost');
+  const response=await new Promise(resolve=>sendProduct('{"operation":"saveProduct","slots":[]}',[],()=>{},resolve));
+  assert.deepEqual(JSON.parse(response),{error:'unauthenticated'});
   assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
 });

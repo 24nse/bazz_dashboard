@@ -1,0 +1,31 @@
+dart analyze lib test
+Analyzing lib, test...
+No issues found!
+
+Exit code 0
+dart --enable-asserts test/widget_test.dart
+
+Exit code 0
+node --test test/firebase_service_test.js
+✔ Emulator mode cannot connect from a non-loopback host (2.4673ms)
+✔ Canonical paths only, with no cross-collection IDs (0.7716ms)
+✔ A scoped permission error is propagated once without REST or another collection (0.8014ms)
+✔ The login bridge refuses a production host without initializing any SDK (1.2561ms)
+✔ No management read or assignment leaves the signed-out browser (0.953ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.9064
+
+Exit code 0
+jaspr build
+Building jaspr for client rendering mode.
+⠋ Building web assets......⠙ Building web assets...... (1ms)⠹ [BUILDER] Connecting to the build daemon...... (4ms)⠸ [BUILDER] These options have been removed and were ignored: --del... (1.8s)⠼ [BUILDER] Starting daemon...... (1.8s)⠴ [BUILDER] About to build [web]...... (3.9s)⠦ [BUILDER] [ERROR] [WARNING] jaspr.styles option "null" is not sup... (4.6s)⠧ [BUILDER] 0s jaspr_builder:codec_bundle on 77 inputs; $sdk|lib/$l... (4.6s)⠇ [BUILDER] 0s jaspr_builder:styles_bundle on 77 inputs; $sdk|lib/$... (4.6s)⠏ [BUILDER] 0s jaspr_builder:clients_bundle on 77 inputs; $sdk|lib/... (4.6s)⠋ [BUILDER] 0s jaspr_builder:codec_module on 2424 inputs; collectio... (4.6s)⠙ [BUILDER] 0s jaspr_builder:codec_module on 2424 inputs: 1 skipped... (4.6s)⠹ [BUILDER] 0s jaspr_builder:styles_module on 2448 inputs; collecti... (4.6s)⠸ [BUILDER] 0s jaspr_builder:client_module on 2452 inputs; collecti... (4.6s)⠼ [BUILDER] 0s jaspr_builder:codec_module on 2424 inputs: 2423 skip... (4.6s)⠴ [BUILDER] 0s jaspr_builder:codec_bundle on 77 inputs: 77 skipped... (4.6s)⠦ [BUILDER] 0s jaspr_builder:sync_mixins_module on 24 inputs; lib/a... (4.6s)⠧ [BUILDER] 0s jaspr_builder:sync_mixins_module on 24 inputs: 23 sk... (4.6s)⠇ [BUILDER] 0s jaspr_builder:styles_module on 2448 inputs: 2447 ski... (4.6s)⠏ [BUILDER] 0s jaspr_builder:styles_bundle on 77 inputs: 77 skipped... (6.7s)⠋ [BUILDER] 0s jaspr_builder:styles_standalone on 1 input; lib/main... (6.7s)⠙ [BUILDER] 2s jaspr_builder:styles_standalone on 1 input: 1 no-op;... (6.7s)⠹ [BUILDER] 0s jaspr_builder:imports_module on 49 inputs; lib/app.d... (6.7s)⠸ [BUILDER] 0s jaspr_builder:imports_module on 49 inputs: 1 skipped... (6.7s)⠼ [BUILDER] 0s jaspr_builder:imports_module on 49 inputs: 48 skippe... (6.7s)⠴ [BUILDER] 0s jaspr_builder:stub on 1 input; lib/$lib$... (6.7s)⠦ [BUILDER] 0s jaspr_builder:stub on 1 input: 1 skipped... (6.7s)⠧ [BUILDER] 0s jaspr_builder:client_module on 2452 inputs: 2451 ski... (6.7s)⠇ [BUILDER] 0s jaspr_builder:clients_bundle on 77 inputs: 77 skippe... (6.7s)⠏ [BUILDER] 0s jaspr_builder:import_output on 49 inputs; lib/app.im... (6.7s)⠋ [BUILDER] 0s jaspr_builder:import_output on 49 inputs: 49 skipped... (6.7s)⠙ [BUILDER] 0s jaspr_builder:client_options on 1 input; lib/main.cl... (6.7s)⠹ [BUILDER] 0s jaspr_builder:client_options on 1 input: 1 skipped... (6.7s)⠸ [BUILDER] 0s jaspr_builder:client_entrypoint on 1 input; lib/main... (6.7s)⠼ [BUILDER] 0s jaspr_builder:client_entrypoint on 1 input: 1 skippe... (6.7s)⠴ [BUILDER] 0s build_web_compilers:entrypoint_marker on 1 input; we... (6.7s)⠦ [BUILDER] 0s build_web_compilers:entrypoint_marker on 1 input: 1 ... (6.7s)⠧ [BUILDER] 0s build_web_compilers:entrypoint on 1 input; web/main.... (6.7s)⠇ [BUILDER] build_web_compilers:entrypoint on web/main.client.dart:... (7.0s)⠏ [BUILDER] Running `dart compile js` with -Djaspr.flags.release=tr... (7.0s)⠋ [BUILDER] build_web_compilers:entrypoint on web/main.client.dart:... (11.5s)⠙ [BUILDER] Compiled 16,045,536 input bytes (10,619,721 characters ... (11.5s)⠹ [BUILDER] 6s build_web_compilers:entrypoint on 1 input: 1 output;... (12.6s)⠸ [BUILDER] Built with build_runner/aot in 11s; wrote 31 outputs.... (12.7s)✓ Completed building web assets. (12.7s)
+Completed building project to /build/jaspr.
+
+Exit code 0
+Release SHA-256 eff251fd19f23baaa53ee5c0112dd0858cd124f42bfdec740ee999fbc9f7f16e

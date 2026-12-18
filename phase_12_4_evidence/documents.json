@@ -1,0 +1,56 @@
+{
+  "productPath": "Products/89289e4d-3a55-4fb6-9721-9b66fe9b20d9",
+  "document": {
+    "description": "نشر حقيقي من المتصفح",
+    "sku": "WEB-PRODUCT-12-4",
+    "searchKeywords": [
+      "test",
+      "منتج"
+    ],
+    "price": 24.5,
+    "salePrice": 19,
+    "stock": 9,
+    "brand": {
+      "id": "nabdh",
+      "name": "نبض",
+      "image": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png"
+    },
+    "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9",
+    "storeId": "store_01",
+    "productType": "simple",
+    "isActive": true,
+    "isFeatured": false,
+    "createdAt": {
+      "_seconds": 1797615272,
+      "_nanoseconds": 553000000
+    },
+    "images": [
+      "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F89289e4d-3a55-4fb6-9721-9b66fe9b20d9%2F9ef979a8-88ea-4343-bde1-c921c725c9d4%2Fthumbnail.jpg?alt=media&token=e4b2aa6c-91ac-4fcc-ac3c-f2ef58472b73",
+      "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F89289e4d-3a55-4fb6-9721-9b66fe9b20d9%2F114b8474-7861-401c-9034-854569453d60%2Fgallery-1.webp?alt=media&token=895d6650-9ebc-4a54-b3a1-509465e2cbef"
+    ],
+    "thumbnail": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F89289e4d-3a55-4fb6-9721-9b66fe9b20d9%2F9ef979a8-88ea-4343-bde1-c921c725c9d4%2Fthumbnail.jpg?alt=media&token=e4b2aa6c-91ac-4fcc-ac3c-f2ef58472b73",
+    "title": "منتج محدث من لوحة الإدارة",
+    "categoryId": "fashion"
+  },
+  "categoryEdges": [
+    {
+      "path": "ProductCategory/6adcc31a567c447ab7768b8e9f7b35b02fe345245244db16d693c1822e190054",
+      "productId": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9",
+      "categoryId": "fashion"
+    }
+  ],
+  "media": [
+    {
+      "path": "ProductMedia/store_01/89289e4d-3a55-4fb6-9721-9b66fe9b20d9/9ef979a8-88ea-4343-bde1-c921c725c9d4/thumbnail.jpg",
+      "contentType": "image/jpeg",
+      "bytes": 277,
+      "sha256": "16cf180409ba4645b896ca3a872f4a686caaab923f9faf8c4ddc729e8ac31555"
+    },
+    {
+      "path": "ProductMedia/store_01/89289e4d-3a55-4fb6-9721-9b66fe9b20d9/114b8474-7861-401c-9034-854569453d60/gallery-1.webp",
+      "contentType": "image/webp",
+      "bytes": 88,
+      "sha256": "eff662a6698c4661f08b9972b3ed4cd3ae22764f0ab513d196946587de241bbb"
+    }
+  ]
+}

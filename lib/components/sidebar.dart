@@ -8,6 +8,7 @@ import '../core/config/feature_flags.dart';
 import '../core/config/feature_flags_provider.dart';
 import '../features/inventory/presentation/providers/inventory_providers.dart';
 import 'sidebar_item.dart';
+import '../pages/catalog_page.dart';
 
 class Sidebar extends StatelessComponent {
   const Sidebar({super.key});
@@ -75,8 +76,7 @@ class Sidebar extends StatelessComponent {
             badgeText: (totalProducts ?? 0) > 0 ? '$totalProducts' : null,
           ),
 
-          // The empty form remains an admin-only local preview.
-          if (operator.admin) SideMenuItem(
+          SideMenuItem(
             feature: AppFeature.productsInventory,
             title: 'إضافة منتج جديد +',
             icon: 'add_circle',
@@ -96,13 +96,13 @@ class Sidebar extends StatelessComponent {
                 'bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold',
           ),
 
-          // Item: Categories (Hidden in MVP)
-          const SideMenuItem(
-            feature: AppFeature.categories,
-            title: 'الأقسام والتصنيفات',
-            icon: 'category',
-            href: '#',
-          ),
+          for (final module in CatalogModule.values)
+            SideMenuItem(
+              feature: AppFeature.dashboard,
+              title: module.title,
+              icon: module.icon,
+              href: operator.link('./${module.route}'),
+            ),
 
           // Item: Customers & Users (Hidden in MVP)
           const SideMenuItem(

@@ -1,0 +1,19 @@
+# Phase 12.4 publication contract
+
+## Product fields
+
+The customer ProductModel serializer is authoritative. Create a complete document at `Products/{productId}` with matching `id`, `title`, `description`, `sku`, `storeId`, `categoryId`, `productType: simple`, numeric `price` and `salePrice`, integer `stock`, string `thumbnail`, string list `images` and `searchKeywords`. Write lowercase embedded `brand: {id, name, image}` from the selected Brands document. A published new product has `isActive: true` and a server-generated Firestore `createdAt`. Missing optional aggregates and booleans use the existing customer readers' defaults. Required title, SKU, category, brand and main image are explicit. Sale price zero means no sale, otherwise it must be below the regular price. Store must explicitly be active. Creation does not support a variable type.
+
+Simple edits allow metadata and prices. Variable edits allow title, description, SKU, classification, keyword and product-level media only. Preserve current stock, product type, store identity, availability, creation time, aggregate fields and all variation and attribute data. Inputs cannot name protected fields. Existing legacy aliases read by the customer are preserved or synchronized for approved fields where necessary. Each edit requires the exact Firestore update time. A checkout update invalidates a previously loaded revision without letting the editor overwrite inventory.
+
+The product and its primary ProductCategory edge commit in one Firestore transaction. Validate Categories and Brands and retain unrelated secondary categories. Remove the obsolete primary edge and duplicate rows for the new primary. Accept legacy ProductId and CategoryId spellings when locating existing rows. BrandCategory edges are independent and do not impose undocumented restrictions. No product, store or relationship transfer and no hard product delete. Unpublishing is disabled because public Products and current customer queries cannot provide a privacy guarantee.
+
+## Local state and media limits
+
+The form and selected files are held in browser memory. New products have no Firestore record until a complete publish succeeds. Accept static JPEG, PNG and WebP, at most 5 MiB per file and 16 million decoded pixels. Require the filename extension, declared MIME type and fully decoded format to agree. Allow one replacement thumbnail and up to three selected gallery files per save. A batch of gallery files replaces the displayed gallery. Existing image references are retained when no replacement is selected. No unrestricted upload, automatic image processing or draft persistence.
+
+## Storage and transaction boundary
+
+Use `lipsak-97e24.firebasestorage.app` with the isolated loopback Storage emulator. New objects use `ProductMedia/{storeId}/{productId}/{serverAttemptId}/{slot}.{ext}`. Only the trusted callable may write this prefix. The local Storage rules exclude it from the existing broad direct read grant. The callable creates each object only after explicit save, account and scope verification, reference validation and full image decoding. Each object gets a random download token created by the server. The browser receives customer-compatible bearer download URLs only via the committed product. Existing media paths keep their existing behavior.
+
+The callable rechecks the account, store membership and edit revision after media writes. Confirmed failures before commit delete only objects from that unique attempt. An ambiguous Firestore outcome or cleanup failure retains the object and logs its path for controlled review. Replaced image objects remain until references can be verified across products, variation images and customer records. No automatic deletion of old shared media is authorized. Firestore and Storage operations are separate.

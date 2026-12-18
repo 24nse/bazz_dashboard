@@ -1,0 +1,332 @@
+{
+  "bundleSha256": "3975bdecc075d2b8927a661169555ec9026773f3d8504523c011d677c2e1c58b",
+  "time": "2026-12-18T17:34:15.866Z",
+  "checks": [
+    "Local preview, discard confirmation and refresh created no Firestore document or upload",
+    "Missing fields and invalid image were rejected while preserving the form",
+    "Owner published exactly once with two durable Storage URLs and visible upload progress",
+    "Scoped Products list refreshed and stayed RTL at 900, 1024 and 1440 px",
+    "Edited stable ID and category while replacement preserved gallery and stock",
+    "A delayed real product read showed a loading state before the editor mounted",
+    "Cross-store and missing product deep links never opened an editor",
+    "Authorized empty store has an empty state",
+    "Switching store discarded prior product form values",
+    "Logout discarded media previews and a delayed save response stayed in its original store"
+  ],
+  "authChecks": [],
+  "operations": [
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "89289e4d-3a55-4fb6-9721-9b66fe9b20d9"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "variable-02"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "missing-product"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_empty"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_02",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_02",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_02",
+      "id": "84d930a6-ba94-4071-9067-41e02f92c6b4"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "84d930a6-ba94-4071-9067-41e02f92c6b4"
+    }
+  ],
+  "widths": [
+    {
+      "width": 900,
+      "rtl": true,
+      "headerOverflow": 0,
+      "visible": true,
+      "contentOverflow": 0
+    },
+    {
+      "width": 1024,
+      "rtl": true,
+      "headerOverflow": 0,
+      "visible": true,
+      "contentOverflow": 0
+    },
+    {
+      "width": 1440,
+      "rtl": true,
+      "headerOverflow": 0,
+      "visible": true,
+      "contentOverflow": 0
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58",
+  "dialogs": [
+    {
+      "type": "confirm",
+      "accept": false,
+      "expected": true
+    },
+    {
+      "type": "beforeunload",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    }
+  ]
+}

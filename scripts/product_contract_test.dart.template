@@ -1,0 +1,137 @@
+// Run in the isolated customer test copy using the original customer Firebase model factories.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint, Timestamp;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lipsk/features/shop/models/product_model.dart';
+import 'package:lipsk/features/shop/models/brand_model.dart';
+import 'package:lipsk/features/shop/models/product_category_model.dart';
+import 'package:lipsk/features/shop/models/product_model.dart';
+
+dynamic field(Map<String, dynamic> value) {
+  final key = value.keys.single;
+  final data = value[key];
+  return switch (key) {
+    'arrayValue' => [for (final entry in data['values'] ?? []) field(entry)],
+    'mapValue' => fields(data['fields'] ?? {}),
+    'integerValue' => int.parse(data),
+    'geoPointValue' => GeoPoint(data['latitude'], data['longitude']),
+    'timestampValue' => Timestamp.fromDate(DateTime.parse(data)),
+    'booleanValue' || 'doubleValue' || 'stringValue' => data,
+    _ => throw FormatException('Unexpected Firestore type $key'),
+  };
+}
+
+Map<String, dynamic> fields(Map<String, dynamic> data) =>
+    data.map((key, value) => MapEntry(key,field(value)));
+
+const namespace = 'demo-lipsak-97e24';
+const base = 'http://127.0.0.1:8080/v1/projects/$namespace/databases/(default)/documents';
+
+Future<dynamic> readJson(String path, {Map<String, dynamic>? payload}) async {
+  final client = HttpClient()..findProxy = (_) => 'DIRECT';
+  try {
+    final uri = Uri.parse('$base$path');
+    final request = payload == null ? await client.getUrl(uri) : await client.postUrl(uri);
+    if (payload != null) {
+      request.headers.contentType = ContentType.json;
+      request.write(jsonEncode(payload));
+    }
+    final response = await request.close();
+    expect(response.statusCode, 200);
+    return jsonDecode(await response.transform(utf8.decoder).join());
+  } finally {
+    client.close();
+  }
+}
+
+Map<String, Map<String, dynamic>> parseDocs(Iterable<dynamic> docs) => {
+  for (final doc in docs)
+    (doc['name'] as String).split('/').last: fields(doc['fields']),
+};
+
+Future<Map<String, Map<String, dynamic>>> query(String collection, String field, Object value) async {
+  final result = await readJson(':runQuery', payload: {
+    'structuredQuery': {
+      'from': [{'collectionId': collection}],
+      'where': {'fieldFilter': {
+        'field': {'fieldPath': field}, 'op': 'EQUAL',
+        'value': {value is bool ? 'booleanValue' : 'stringValue': value},
+      }},
+    }
+  }) as List;
+  return parseDocs(result.where((r) => r['document'] != null).map((r) => r['document']));
+}
+
+void main() {
+  final snapshot = jsonDecode(File('product_documents.json').readAsStringSync()) as Map;
+  final path = snapshot['productPath'] as String;
+  final id = path.split('/').last;
+  late Map<String, dynamic> data;
+  late ProductModel product;
+
+  setUpAll(() async {
+    final doc = await readJson('/$path');
+    data = fields(doc['fields']);
+    product = ProductModel.fromJson(data, id: id);
+  });
+
+  test('Browser product parses with the current customer model and exact types', () async {
+    expect(product.id, data['id']);
+    expect(product.title, 'منتج محدث من لوحة الإدارة');
+    expect(product.sku, 'WEB-PRODUCT-12-4');
+    expect(product.productType, 'simple');
+    expect(product.storeId, 'store_01');
+    expect(product.price, 24.5);
+    expect(product.salePrice, 19);
+    expect(product.stock, 9);
+    expect(data['stock'], isA<int>());
+    expect(data['createdAt'], isA<Timestamp>());
+    expect(data['isActive'], true);
+    expect(product.productVariations, isEmpty);
+    expect(product.images, hasLength(2));
+    expect(product.images.first, product.thumbnail);
+  });
+
+  test('Current customer store, category relationship and nested brand queries find the product', () async {
+    final stores = await query('Products', 'storeId', product.storeId);
+    expect(stores, contains(id));
+    final byBrand = await query('Products', 'brand.id', product.brand.id);
+    expect(byBrand, contains(id));
+    final brand = await readJson('/Brands/${product.brand.id}');
+    expect(product.brand.name, BrandModel.fromJson(fields(brand['fields']), id: product.brand.id).name);
+    final rows = await query('ProductCategory', 'categoryId', product.categoryId);
+    final links = [
+      for (final row in rows.entries) ProductCategoryModel.fromJson(row.value, id: row.key),
+    ].where((edge) => edge.productId == id);
+    expect(links.single.categoryId, 'fashion');
+    final old = await query('ProductCategory', 'categoryId', 'men_shirts');
+    expect(old.values.any((row) => row['productId'] == id), false);
+    expect((await readJson('/Categories/fashion'))['name'], endsWith('/Categories/fashion'));
+  });
+
+  test('Customer image decoder opens durable Storage URLs after replacement', () async {
+    final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    try {
+      for (final image in product.images) {
+        final url = Uri.parse(image);
+        expect(url.origin, 'http://127.0.0.1:9199');
+        expect(url.path, startsWith('/v0/b/lipsak-97e24.firebasestorage.app/o/'));
+        final response = await (await client.getUrl(url)).close();
+        expect(response.statusCode, 200);
+        final buffer = BytesBuilder();
+        await for (final chunk in response) { buffer.add(chunk); }
+        final codec = await ui.instantiateImageCodec(buffer.takeBytes());
+        try {
+          final frame = await codec.getNextFrame();
+          expect(frame.image.width, 48);
+          expect(frame.image.height, 32);
+          frame.image.dispose();
+        } finally { codec.dispose(); }
+      }
+    } finally { client.close(); }
+  });
+}

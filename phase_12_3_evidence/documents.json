@@ -1,0 +1,146 @@
+{
+  "ids": {
+    "store": "web-store-16e4f9fb",
+    "root": "web-root-16e4f9fb",
+    "child": "web-child-16e4f9fb",
+    "brand": "web-brand-16e4f9fb"
+  },
+  "documents": {
+    "Stores/web-store-16e4f9fb": {
+      "name": "متجر اختبار الإدارة",
+      "address": "",
+      "logo": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png",
+      "coverImage": "",
+      "geoPoint": {
+        "_latitude": 14.532,
+        "_longitude": 49.128
+      },
+      "id": "web-store-16e4f9fb",
+      "rating": 0,
+      "reviewsCount": 0,
+      "createdAt": {
+        "_seconds": 1797613287,
+        "_nanoseconds": 278000000
+      },
+      "city": "المكلا",
+      "isVerified": true,
+      "isActive": true,
+      "phone": "5554321"
+    },
+    "Categories/web-root-16e4f9fb": {
+      "id": "web-root-16e4f9fb",
+      "parentId": "",
+      "image": "",
+      "isFeatured": true,
+      "name": "قسم اختبار رئيسي محدث"
+    },
+    "Categories/web-child-16e4f9fb": {
+      "id": "web-child-16e4f9fb",
+      "parentId": "web-root-16e4f9fb",
+      "image": "http://127.0.0.1:19442/fixtures/products/product_men_shirt_white.jpg",
+      "isFeatured": false,
+      "name": "قسم اختبار فرعي"
+    },
+    "Brands/web-brand-16e4f9fb": {
+      "Id": "web-brand-16e4f9fb",
+      "Image": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png",
+      "isFeatured": true,
+      "IsFeatured": true,
+      "Name": "علامة اختبار محدثة"
+    },
+    "BrandCategory/9fa5911cf2abf000068a17a70e45f5ad13bb108581b183179f17112c9a54f5a4": {
+      "brandId": "web-brand-16e4f9fb",
+      "categoryId": "web-child-16e4f9fb"
+    },
+    "BrandCategory/b011aa49245711fe8f3beb2b4a305644a20db75d6b0de2855c5460bee761b0ec": {
+      "brandId": "web-brand-16e4f9fb",
+      "categoryId": "web-root-16e4f9fb"
+    },
+    "ProductCategory/dress": {
+      "categoryId": "women_dresses",
+      "productId": "variable-02"
+    },
+    "Products/variable-02": {
+      "brand": {
+        "id": "nabdh",
+        "name": "نبض",
+        "image": "http://127.0.0.1:19442/fixtures/brands/brand_lipsak_logo.png"
+      },
+      "createdAt": {
+        "_seconds": 1796119200,
+        "_nanoseconds": 0
+      },
+      "rating": 4.5,
+      "reviewsCount": 2,
+      "isActive": true,
+      "isFeatured": true,
+      "productAttributes": [
+        {
+          "name": "Color",
+          "values": [
+            "Red",
+            "Blue"
+          ]
+        },
+        {
+          "name": "Size",
+          "values": [
+            "M",
+            "L"
+          ]
+        }
+      ],
+      "productVariations": [
+        {
+          "id": "red-m",
+          "sku": "DRESS-RM",
+          "image": "http://127.0.0.1:19442/fixtures/products/product_women_dress_burgundy.jpg",
+          "price": 200,
+          "salePrice": 170,
+          "stock": 4,
+          "attributeValues": {
+            "Color": "Red",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "blue-l",
+          "sku": "DRESS-BL",
+          "image": "http://127.0.0.1:19442/fixtures/products/product_women_dress_burgundy.jpg",
+          "price": 220.5,
+          "salePrice": 0,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "Blue",
+            "Size": "L"
+          }
+        }
+      ],
+      "storeId": "store_02",
+      "categoryId": "women_dresses",
+      "title": "فستان سهرة",
+      "description": "فستان بتفاصيل ناعمة",
+      "sku": "DRESS-02",
+      "productType": "variable",
+      "thumbnail": "http://127.0.0.1:19442/fixtures/products/product_women_dress_burgundy.jpg",
+      "images": [
+        "http://127.0.0.1:19442/fixtures/products/product_women_dress_burgundy.jpg"
+      ],
+      "searchKeywords": [
+        "dress"
+      ],
+      "price": 200,
+      "salePrice": 170,
+      "stock": 4
+    },
+    "StoreMemberships/owner-a/Stores/web-store-16e4f9fb": {
+      "role": "owner",
+      "createdAt": {
+        "_seconds": 1797613288,
+        "_nanoseconds": 23000000
+      },
+      "isActive": false
+    }
+  },
+  "createdThroughBrowser": true
+}

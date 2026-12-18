@@ -8,7 +8,7 @@
     const base = new URL(document.baseURI);
     if (location.hash.startsWith('#/')) {
       const [path, query = ''] = location.hash.slice(1).split(/\?(.*)/s);
-      const route = ['/', '/products', '/add-product'].includes(path) ? path.slice(1) : '';
+      const route = ['/', '/products', '/add-product', '/stores', '/categories', '/brands'].includes(path) ? path.slice(1) : '';
       history.replaceState(null, '', base.pathname + route + (route && query ? '?' + query : ''));
     }
   </script>

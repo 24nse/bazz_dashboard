@@ -1,0 +1,8 @@
+{
+  "name": "bazz-dashboard-emulator",
+  "private": true,
+  "description": "Local image decoder for the dashboard Firebase emulator",
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}

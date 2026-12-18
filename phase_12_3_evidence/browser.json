@@ -1,0 +1,345 @@
+{
+  "bundleSha256": "eff251fd19f23baaa53ee5c0112dd0858cd124f42bfdec740ee999fbc9f7f16e",
+  "time": "2026-12-18T17:01:24.330Z",
+  "checks": [
+    "Protected direct store route and administrator restore",
+    "Store creation used the real callable, validated required fields and blocked duplicate submissions",
+    "Administrator edited status and verification, assigned ownership and filtered stores",
+    "Catalog loading and permission failure were distinct, and retry recovered",
+    "Created root and child, displayed real circular-parent error, edited and filtered categories",
+    "Created and edited brand with two atomic category associations",
+    "Refresh and Back/Forward restored authorized catalog routes",
+    "RTL layout fitted desktop widths 900, 1024 and 1440",
+    "Store changes discarded a delayed authorized list from the previous scope",
+    "Owner edited assigned store profile and management controls respected role",
+    "Revocation denied a save from a formerly authorized open editor",
+    "Customer denied direct catalog management navigation",
+    "Admin revoked the grant through the browser"
+  ],
+  "authChecks": [],
+  "operations": [
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "create"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "membership",
+      "scope": "web-store-16e4f9fb",
+      "action": "grant"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-root-16e4f9fb",
+      "collection": "Categories",
+      "action": "create"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-child-16e4f9fb",
+      "collection": "Categories",
+      "action": "create"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-root-16e4f9fb",
+      "collection": "Categories",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-root-16e4f9fb",
+      "collection": "Categories",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-brand-16e4f9fb",
+      "collection": "Brands",
+      "action": "create"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-brand-16e4f9fb",
+      "collection": "Brands",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "web-store-16e4f9fb"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "web-store-16e4f9fb"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "update"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "web-store-16e4f9fb"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "web-store-16e4f9fb"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "web-store-16e4f9fb"
+    },
+    {
+      "operation": "catalog",
+      "scope": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "id": "web-store-16e4f9fb",
+      "collection": "Stores",
+      "action": "update"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "catalog",
+      "collection": "Stores",
+      "action": "list"
+    },
+    {
+      "operation": "membership",
+      "scope": "web-store-16e4f9fb",
+      "action": "grant"
+    },
+    {
+      "operation": "membership",
+      "scope": "web-store-16e4f9fb",
+      "action": "revoke"
+    }
+  ],
+  "widths": [
+    {
+      "width": 900,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58"
+}

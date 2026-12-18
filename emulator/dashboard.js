@@ -1,5 +1,7 @@
 // Isolated callable only. Never load these emulator credentials in a Web bundle.
 'use strict';
+const {writeProduct} = require('./product_writer');
+const {manage} = require('./catalog');
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
 const {initializeApp} = require('firebase-admin/app');
 const {getAuth} = require('firebase-admin/auth');
@@ -128,7 +130,7 @@ async function read(db, actor, data) {
     return docs.map(doc => {
       const row = doc.data();
       if (row.createdAt instanceof Timestamp) row.createdAt = row.createdAt.toDate().toISOString();
-      return {...row, id: doc.id};
+      return {...row, id: doc.id, ...(data.id === undefined ? {} : {revision: doc.updateTime.valueOf()})};
     });
   }, {readOnly: true});
 }
@@ -138,5 +140,9 @@ exports.dashboardOperator = onCall({region: 'me-central1'}, async request => {
   const data = request.data;
   if (!data || typeof data !== 'object' || Array.isArray(data)) fail('invalid-argument', 'Missing operation');
   const db = getFirestore(app);
+  if (data.operation === 'saveProduct') {
+    return writeProduct({db, app, actor, data, authenticate: () => authenticate(request), fail, deny, docId, fields, valid});
+  }
+  if (data.operation === 'catalog') return manage(db, actor, data, {fail, deny, docId, fields, valid});
   return data.operation === 'membership' ? provision(db, actor, data) : read(db, actor, data);
 });

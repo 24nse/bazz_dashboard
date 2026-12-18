@@ -71,7 +71,7 @@
         await auth.signOut();
         return '{}';
       }
-      if (!['session', 'products'].includes(data.operation)) throw Error('Unsupported request');
+      if (!['session', 'products', 'catalog', 'membership'].includes(data.operation)) throw Error('Unsupported request');
       const current = auth.currentUser;
       if (!current) return JSON.stringify({error:'unauthenticated'});
       const response = await operator.httpsCallable('dashboardOperator', {timeout:15000})(data);
@@ -83,6 +83,67 @@
         String(error.code || 'unavailable').split('/').pop();
       return JSON.stringify({error:code});
     }
+  };
+
+  // The same callable protocol over XHR exposes actual request-upload progress.
+  // The SDK still owns Firebase login and supplies the signed-in operator token.
+  window.sendDashboardProduct = (json, files, progress, done) => {
+    let aborted = false;
+    let xhr;
+    const readers = new Set();
+    const complete = (error, result) => {
+      if (!aborted) done(JSON.stringify(error ? {error} : {result}));
+    };
+    const encode = file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      readers.add(reader);
+      reader.onload = () => { readers.delete(reader); resolve(reader.result.split(',')[1]); };
+      reader.onerror = reader.onabort = () => { readers.delete(reader); reject(Error('file-read')); };
+      reader.readAsDataURL(file);
+    });
+    async function start() {
+      connect(true);
+      const current = auth.currentUser;
+      if (!current) return complete('unauthenticated');
+      const {slots, ...data} = JSON.parse(json);
+      if (data.operation !== 'saveProduct' || !Array.isArray(slots) ||
+          slots.length !== files.length || slots.length > 4 ||
+          files.some(file => file.size < 1 || file.size > 5 * 1024 * 1024)) {
+        return complete('invalid-argument');
+      }
+      const media = await Promise.all(files.map(async (file, i) => ({
+        slot:slots[i], name:file.name, type:file.type, base64:await encode(file),
+      })));
+      const token = await current.getIdToken();
+      if (aborted) return;
+      if (auth.currentUser !== current) return complete('unauthenticated');
+      xhr = new XMLHttpRequest();
+      xhr.open('POST','http://127.0.0.1:5001/demo-' + projectId + '/' + region + '/dashboardOperator');
+      xhr.setRequestHeader('Authorization','Bearer ' + token);
+      xhr.setRequestHeader('Content-Type','application/json');
+      xhr.timeout = 90000;
+      xhr.upload.onprogress = event => {
+        if (!aborted && event.lengthComputable) progress(event.loaded / event.total);
+      };
+      xhr.upload.onload = () => { if (!aborted) progress(1); };
+      xhr.onload = () => {
+        if (auth.currentUser !== current) return complete('unauthenticated');
+        try {
+          const response = JSON.parse(xhr.responseText);
+          if (response.error) complete(String(response.error.status || 'UNKNOWN').toLowerCase().replaceAll('_','-'));
+          else if (xhr.status === 200 && response.result?.id === data.id) complete(null,response.result);
+          else complete('unavailable');
+        } catch { complete('unavailable'); }
+      };
+      xhr.onerror = xhr.ontimeout = () => complete('unavailable');
+      xhr.send(JSON.stringify({data:{...data, media}}));
+    }
+    start().catch(error => complete(error.message === 'file-read' ? 'invalid-argument' : 'unavailable'));
+    return () => {
+      aborted = true;
+      for (const reader of readers) reader.abort();
+      xhr?.abort();
+    };
   };
 
   function documentData(doc) {

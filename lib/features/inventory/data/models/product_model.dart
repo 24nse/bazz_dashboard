@@ -151,6 +151,7 @@ class ProductBrand {
 
 class ProductModel {
   final String id;
+  final String? revision;
   final String sku;
   final String productType;
   final List<String> searchKeywords;
@@ -176,6 +177,7 @@ class ProductModel {
   final DateTime? createdAt;
 
   const ProductModel({
+    this.revision,
     this.id = '',
     this.sku = '',
     this.productType = '',
@@ -223,6 +225,7 @@ class ProductModel {
 
     return ProductModel(
       id: id,
+      revision: json['revision'] as String?,
       vendorId: json['vendorId'] as String? ?? '',
       topTab: json['topTab'] as String? ?? '',
       saleLabel: json['saleLabel'] as String? ?? '',
@@ -399,6 +402,7 @@ class ProductModel {
   }) {
     return ProductModel(
       id: id ?? this.id,
+      revision: revision,
       sku: sku ?? this.sku,
       productType: productType ?? this.productType,
       searchKeywords: searchKeywords ?? this.searchKeywords,
