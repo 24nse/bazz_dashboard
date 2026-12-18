@@ -1,6 +1,8 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+
+import '../services/operator_session.dart';
 import '../features/inventory/data/repositories/inventory_repository.dart';
 import '../services/firebase_service.dart';
 
@@ -95,6 +97,8 @@ class _AddProductPageState extends State<AddProductPage> {
         isActive = product.isActive;
         isFeatured = product.isFeatured;
       }
+    } on AccessFailure catch (error) {
+      loadError = error.code == 'permission-denied' ? 'غير مصرح بعرض هذا المنتج' : 'تعذر تحميل المنتج';
     } catch (_) {
       loadError = 'تعذر تحميل المنتج';
     }
@@ -124,10 +128,11 @@ class _AddProductPageState extends State<AddProductPage> {
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     if (isLoading || loadError != null) {
       return main_(classes: 'p-space-xl', [
         p([Component.text(loadError ?? 'جارٍ تحميل المنتج...')]),
-        a(href: './products', classes: 'text-primary', [Component.text('العودة للمنتجات')]),
+        a(href: operator.link('./products'), classes: 'text-primary', [Component.text('العودة للمنتجات')]),
       ]);
     }
     final pageTitle = component.productId == null ? 'إضافة منتج جديد' : 'معاينة المنتج · ${component.productId}';
@@ -143,7 +148,7 @@ class _AddProductPageState extends State<AddProductPage> {
             div(classes: 'flex items-center gap-2 text-outline text-body-sm font-label-md', [
               a(
                 classes: 'hover:text-primary transition-colors flex items-center gap-1',
-                href: './',
+                href: operator.link('./'),
                 [
                   span(classes: 'material-symbols-outlined text-[16px]', [Component.text('home')]),
                   Component.text('الرئيسية'),
@@ -152,7 +157,7 @@ class _AddProductPageState extends State<AddProductPage> {
               span(classes: 'material-symbols-outlined text-[14px]', [Component.text('chevron_left')]),
               a(
                 classes: 'hover:text-primary transition-colors',
-                href: './products',
+                href: operator.link('./products'),
                 [Component.text('المنتجات والمخزون')],
               ),
               span(classes: 'material-symbols-outlined text-[14px]', [Component.text('chevron_left')]),
@@ -171,7 +176,7 @@ class _AddProductPageState extends State<AddProductPage> {
             a(
               classes:
                   'px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all flex items-center gap-2',
-              href: './products',
+              href: operator.link('./products'),
               [
                 span(classes: 'material-symbols-outlined text-[18px]', [Component.text('arrow_forward')]),
                 Component.text('العودة للمنتجات'),

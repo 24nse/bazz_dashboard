@@ -1,0 +1,13 @@
+
+✔ allocates discounts without losing cents (1.0348ms)
+✔ rounds monetary values to integer cents (0.1826ms)
+✔ hashes equivalent object key order identically (0.6861ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.6925
+

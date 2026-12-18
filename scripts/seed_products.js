@@ -4,7 +4,7 @@ const path = require('node:path');
 if (process.argv[2] !== '--emulator' || !process.argv[3]) throw Error('Expected --emulator <customer-root>');
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
 const admin = require(path.resolve(process.argv[3], 'functions/node_modules/firebase-admin'));
-const app = admin.initializeApp({projectId: 'lipsak-97e24'});
+const app = admin.initializeApp({projectId: 'demo-lipsak-97e24'});
 const db = app.firestore();
 const images = 'http://127.0.0.1:19442/fixtures/';
 const shirt = images + 'products/product_men_shirt_white.jpg';

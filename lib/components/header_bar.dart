@@ -1,23 +1,27 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
+
+import '../services/operator_session.dart';
 
 class HeaderBar extends StatelessComponent {
   const HeaderBar({super.key});
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     return header(
       classes:
           'bg-surface-container-lowest px-space-xl py-3.5 shadow-sm flex items-center justify-between z-20 flex-shrink-0',
       [
         // Greeting & Search Input
-        div(classes: 'flex items-center gap-6', [
-          div([
-            h1(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
-              Component.text('مرحباً عبد الله 👋'),
+        div(classes: 'flex items-center gap-6 min-w-0', [
+          div(classes: 'min-w-0 max-w-[175px]', [
+            h1(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface truncate', [
+              Component.text(operator.roleLabel),
             ]),
-            p(classes: 'font-body-sm text-body-sm text-outline', [
-              Component.text('الأربعاء، 15 مايو 2025 • نظرة تفاعلية للمبيعات'),
+            p(id: 'operator-scope', classes: 'font-body-sm text-body-sm text-outline truncate', [
+              Component.text(operator.scopeLabel),
             ]),
           ]),
 
@@ -111,11 +115,11 @@ class HeaderBar extends StatelessComponent {
             ),
           ]),
 
-          // Add New Product Button
-          a(
+          // Admin-only local preview
+          if (operator.admin) a(
             classes:
                 'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 transition-all duration-150 active:scale-95',
-            href: './add-product',
+            href: operator.link('./add-product'),
             [
               span(
                 classes: 'material-symbols-outlined text-[20px]',

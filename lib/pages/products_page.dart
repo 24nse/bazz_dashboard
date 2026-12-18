@@ -3,6 +3,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
+import '../services/operator_session.dart';
+
 import '../features/inventory/data/models/product_model.dart';
 import '../features/inventory/presentation/providers/inventory_providers.dart';
 
@@ -13,16 +15,16 @@ class ProductsPage extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     final productsAsync = context.watch(productsNotifierProvider);
     final totalProducts = context.watch(totalProductsCountProvider);
     final activeProducts = context.watch(activeProductsCountProvider);
     final lowStockProducts = context.watch(lowStockProductsCountProvider);
     final selectedStoreId = context.watch(selectedStoreIdProvider);
     final isLoading = productsAsync.isLoading;
-    final stores = context.watch(storesProvider);
+    final availableStores = context.watch(storesProvider);
     final query = context.watch(productSearchQueryProvider);
     final rows = context.watch(filteredProductsProvider);
-    final availableStores = stores.asData?.value;
 
     void rememberFilters() {
       final store = context.read(selectedStoreIdProvider);
@@ -43,7 +45,7 @@ class ProductsPage extends StatelessComponent {
             div(classes: 'flex items-center gap-2 text-outline text-body-sm font-label-md', [
               a(
                 classes: 'hover:text-primary transition-colors flex items-center gap-1',
-                href: './',
+                href: operator.link('./'),
                 [
                   span(classes: 'material-symbols-outlined text-[16px]', [Component.text('home')]),
                   Component.text('لوحة الإدارة'),
@@ -72,10 +74,10 @@ class ProductsPage extends StatelessComponent {
                 span([Component.text(isLoading ? 'جارٍ المزامنة...' : 'مزامنة مع Firebase')]),
               ],
             ),
-            a(
+            if (operator.admin) a(
               classes:
                   'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 active:scale-95 transition-all',
-              href: './add-product',
+              href: operator.link('./add-product'),
               [
                 span(classes: 'material-symbols-outlined text-[20px]', [Component.text('add')]),
                 span([Component.text('إضافة منتج جديد')]),
@@ -229,23 +231,17 @@ class ProductsPage extends StatelessComponent {
                   classes:
                       'h-11 pr-3 pl-8 rounded-full border border-surface-container-high bg-surface-container-low/50 text-on-surface text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer',
                   id: 'store-filter',
-                  disabled: stores.isLoading || stores.hasError,
                   onChange: (values) {
                     final value = values.firstOrNull;
-                    context.read(selectedStoreIdProvider.notifier)
-                        .selectStore(value == '' ? null : value);
-                    rememberFilters();
+                    if (value == null) return;
+                    context.read(sessionProvider.notifier).selectStore(value.isEmpty ? null : value);
                   },
                   [
-                    option(value: '', selected: selectedStoreId == null, [
-                      Component.text(stores.hasError ? 'تعذر تحميل المتاجر' :
-                          stores.isLoading ? 'جارٍ تحميل المتاجر...' : 'جميع المتاجر (All Stores)'),
-                    ]),
-                    if (selectedStoreId != null &&
-                        !(stores.asData?.value.any((store) => store.id == selectedStoreId) ?? false))
-                      option(value: selectedStoreId, selected: true, [Component.text(selectedStoreId)]),
-                    if (availableStores != null)
-                      for (final store in availableStores)
+                    if (operator.admin)
+                      option(value: '', selected: selectedStoreId == null, [
+                        Component.text('جميع المتاجر (All Stores)'),
+                      ]),
+                    for (final store in availableStores)
                       option(value: store.id, selected: selectedStoreId == store.id, [
                         Component.text(store.name.isEmpty ? store.id : store.name),
                       ]),
@@ -260,10 +256,10 @@ class ProductsPage extends StatelessComponent {
             ]),
 
             div(classes: 'flex items-center gap-2', [
-              a(
+              if (operator.admin) a(
                 classes:
                     'h-11 px-4 rounded-full bg-primary text-on-primary hover:bg-primary-container text-body-sm font-bold flex items-center gap-1.5 shadow-sm transition-all',
-                href: './add-product',
+                href: operator.link('./add-product'),
                 [
                   span(classes: 'material-symbols-outlined text-[18px]', [Component.text('add')]),
                   span([Component.text('منتج جديد')]),
@@ -354,10 +350,10 @@ class ProductsPage extends StatelessComponent {
                                 Component.text(query.trim().isNotEmpty ? 'لا توجد نتائج مطابقة للبحث' : 'لا توجد منتجات في هذا النطاق'),
                               ]),
                             ]),
-                            a(
+                            if (operator.admin) a(
                               classes:
                                   'mt-1 px-5 py-2 rounded-full bg-primary hover:bg-primary-container text-on-primary text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all',
-                              href: './add-product',
+                              href: operator.link('./add-product'),
                               [
                                 span(classes: 'material-symbols-outlined text-base', [Component.text('add')]),
                                 Component.text('إضافة أول منتج الآن'),
@@ -381,7 +377,7 @@ class ProductsPage extends StatelessComponent {
   }
 
   static Component _buildProductRow(BuildContext context, ProductModel product) {
-    final editUrl = './add-product?id=${Uri.encodeQueryComponent(product.id)}';
+    final editUrl = context.read(operatorProvider).link('./add-product', id: product.id);
     final stockLabel = product.isOutOfStock
         ? 'نفذت الكمية (0)'
         : (product.isLowStock

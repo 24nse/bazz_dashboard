@@ -1,33 +1,54 @@
 import 'dart:convert';
 import 'dart:js_interop';
 
-@JS('readCatalog')
-external JSPromise<JSString> _readCatalog(
-  JSString collection,
-  JSString? storeId,
-  JSString? id,
-  JSBoolean isolated,
-);
+@JS('observeOperator')
+external JSFunction _observeOperator(JSFunction callback);
 
-/// Only public catalog reads are available until operator access is approved.
+@JS('dashboardRequest')
+external JSPromise<JSString> _dashboardRequest(JSString json);
+
+class AccessFailure implements Exception {
+  final String code;
+  const AccessFailure(this.code);
+
+  @override
+  String toString() => code;
+}
+
 class FirebaseService {
   static const products = 'Products';
-  static const stores = 'Stores';
-  static const categories = 'Categories';
-  static const brands = 'Brands';
 
-  static Future<List<Map<String, dynamic>>> readCatalog(
-    String collection, {
-    String? storeId,
-    String? id,
-  }) async {
-    final json = await _readCatalog(
-      collection.toJS,
-      storeId?.toJS,
-      id?.toJS,
-      const bool.fromEnvironment('USE_FIREBASE_EMULATORS').toJS,
-    ).toDart.timeout(const Duration(seconds: 15));
-    // A rejected SDK promise must reach Riverpod as an error, never as [].
-    return (jsonDecode(json.toDart) as List).cast<Map<String, dynamic>>();
+  static void Function() observe(void Function(String) changed) {
+    final cancel = _observeOperator(((JSString uid) => changed(uid.toDart)).toJS);
+    return () => cancel.callAsFunction();
+  }
+
+  static Future<dynamic> _request(Map<String, Object?> data) async {
+    final response = await _dashboardRequest(
+      jsonEncode(data).toJS,
+    ).toDart.timeout(const Duration(seconds: 20));
+    final value = jsonDecode(response.toDart) as Map<String, dynamic>;
+    if (value['error'] != null) throw AccessFailure(value['error'] as String);
+    return value['result'];
+  }
+
+  static Future<void> login(String email, String password) async {
+    await _request({'operation': 'login', 'email': email.trim(), 'password': password});
+  }
+
+  static Future<void> logout() async {
+    await _request({'operation': 'logout'});
+  }
+
+  static Future<Map<String, dynamic>> session() async =>
+      await _request({'operation': 'session'}) as Map<String, dynamic>;
+
+  static Future<List<Map<String, dynamic>>> readProducts(String? storeId, {String? id}) async {
+    final result = await _request({
+      'operation': 'products',
+      if (storeId != null) 'storeId': storeId else 'allStores': true,
+      if (id != null) 'id': id,
+    });
+    return (result as List).cast<Map<String, dynamic>>();
   }
 }

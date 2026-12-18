@@ -2,6 +2,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
+import '../services/operator_session.dart';
+
 import '../core/config/feature_flags.dart';
 import '../core/config/feature_flags_provider.dart';
 import '../features/inventory/presentation/providers/inventory_providers.dart';
@@ -12,6 +14,7 @@ class Sidebar extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     final flags = context.watch(featureFlagsProvider);
     final inventory = context.watch(productsNotifierProvider);
     final totalProducts = context.watch(totalProductsCountProvider);
@@ -56,11 +59,11 @@ class Sidebar extends StatelessComponent {
           ]),
 
           // Item: Dashboard (Active in MVP)
-          const SideMenuItem(
+          SideMenuItem(
             feature: AppFeature.dashboard,
             title: 'الرئيسية والإحصائيات',
             icon: 'dashboard',
-            href: './',
+            href: operator.link('./'),
           ),
 
           // Item: Products & Inventory (Active in MVP)
@@ -68,16 +71,16 @@ class Sidebar extends StatelessComponent {
             feature: AppFeature.productsInventory,
             title: 'المنتجات والمخزون',
             icon: 'inventory_2',
-            href: './products',
+            href: operator.link('./products'),
             badgeText: (totalProducts ?? 0) > 0 ? '$totalProducts' : null,
           ),
 
-          // Item: Add Product Quick Sub-link (Active in MVP)
-          const SideMenuItem(
+          // The empty form remains an admin-only local preview.
+          if (operator.admin) SideMenuItem(
             feature: AppFeature.productsInventory,
             title: 'إضافة منتج جديد +',
             icon: 'add_circle',
-            href: './add-product',
+            href: operator.link('./add-product'),
             badgeText: 'جديد',
             isSubItem: true,
           ),
@@ -164,24 +167,22 @@ class Sidebar extends StatelessComponent {
         div(classes: 'px-space-md py-3.5 bg-surface-container-low/60 border-t border-surface-container-high/40 flex items-center justify-between', [
           div(classes: 'flex items-center gap-3', [
             div(classes: 'w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold overflow-hidden ring-2 ring-primary/20', [
-              img(
-                classes: 'w-full h-full object-cover',
-                src:
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuDi5Vl4um2g7dJ0bWGj3914eVET2-jKRXvU5u-YTQAEpguJwA9KvSXym0_-Kt4Z-agGYXEIB8W4PGLpMelRuNuCttlSbPnFqsJffMbQearxBrZe_x0F9DIzw-um9WF0FL0v9CQtlDgYNR1TTcigwd-E1HhlL9k8U09HY8icJzDAdQDMuL9nYTkXqGBz5-BOMAIbJHhJl_dcKnhw6MWKRcBjeS_6w9zfyM0ucDSOeSCSm7nb2SY2AGsV',
-                alt: 'Admin Portrait',
-              ),
+              span(classes: 'material-symbols-outlined', [Component.text('person')]),
             ]),
             div(classes: 'flex flex-col', [
-              span(classes: 'font-label-md text-label-md font-bold text-on-surface', [
-                Component.text('م. عبد الله السعيد'),
+              span(id: 'operator-email', classes: 'max-w-[158px] truncate font-label-md text-label-md font-bold text-on-surface',
+                attributes: {'dir': 'ltr', 'title': operator.email}, [
+                Component.text(operator.email),
               ]),
               span(classes: 'font-label-sm text-label-sm text-outline', [
-                Component.text('مدير المتجر التنفيذي'),
+                Component.text(operator.roleLabel),
               ]),
             ]),
           ]),
           button(
             classes: 'p-2 rounded-xl text-outline hover:text-error hover:bg-error-container/30 transition-colors',
+            id: 'logout',
+            onClick: () => context.read(sessionProvider.notifier).logout(),
             attributes: {'title': 'تسجيل الخروج'},
             [
               span(

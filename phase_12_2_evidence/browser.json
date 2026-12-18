@@ -1,0 +1,391 @@
+{
+  "bundleSha256": "526071ab2e16e07945294a55443eb7b8c1106a6751a44ffbe478d8b32bbfad5f",
+  "time": "2026-12-17T20:54:13.388Z",
+  "checks": [
+    "Jaspr startup with emulator inventory",
+    "Web SDK read 3 stores, 2 products, 3 categories and 1 brand",
+    "Sidebar navigation, store options and both local images loaded",
+    "RTL header and actions at 900",
+    "RTL header and actions at 1024",
+    "RTL header and actions at 1152",
+    "RTL header and actions at 1280",
+    "RTL header and actions at 1366",
+    "RTL header and actions at 1440",
+    "Store-scoped query and SKU search",
+    "Refresh restored store and search",
+    "No-match and empty store states",
+    "Arabic live filtering of loaded products",
+    "Edit opens the selected document by stable ID",
+    "Back and Forward keep the selected record and list query",
+    "1024 px header click, title, numeric and category callbacks, disabled writes",
+    "Loading state during a deliberately held SDK read",
+    "Emulator permission denial is distinct from empty and retry recovers",
+    "Missing edit target never becomes an add form",
+    "Unknown static route returns to the dashboard base",
+    "No uncaught browser exceptions or off-target requests"
+  ],
+  "authChecks": [
+    "Anonymous startup mounts login without management content",
+    "Invalid password shows Arabic feedback",
+    "Disabled account denied with feedback",
+    "Admin identity, platform scope and all three stores",
+    "Logout cleared protected DOM and stayed signed out after reload",
+    "Authenticated customer denied on deep link before management mounted",
+    "Revoked owner denied on login",
+    "Single-store owner A gets only store 01 and no add navigation",
+    "Owner refresh restored scoped identity",
+    "Forged store URL rejected before providers mounted",
+    "Cross-store direct preview rejected by backend",
+    "Owner cannot open unimplemented creation route",
+    "Owner authorized preview and Back/Forward restoration",
+    "Held A response cannot populate B after logout and account switch",
+    "Owner B gets a fresh list, scope and search",
+    "Multi-store owner must choose a scope before reads",
+    "Store switch reset search and rejected a held prior store response",
+    "Live revocation evicted an open owner session",
+    "Revoked Auth session returns to sign-in"
+  ],
+  "operations": [
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_empty"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "products",
+      "scope": "platform",
+      "id": "simple-01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "products",
+      "scope": "platform",
+      "id": "simple-01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "products",
+      "scope": "platform",
+      "id": "missing-id"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "variable-02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "simple-01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "simple-01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    }
+  ],
+  "widths": [
+    {
+      "width": 900,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 900,
+      "buttonLeft": 24,
+      "buttonRight": 160,
+      "clickable": true,
+      "tableViewport": 556,
+      "tableContent": 819
+    },
+    {
+      "width": 1024,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1024,
+      "buttonLeft": 24,
+      "buttonRight": 187,
+      "clickable": true,
+      "tableViewport": 680,
+      "tableContent": 819
+    },
+    {
+      "width": 1152,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1152,
+      "buttonLeft": 24,
+      "buttonRight": 187,
+      "clickable": true,
+      "tableViewport": 814,
+      "tableContent": 819
+    },
+    {
+      "width": 1280,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1280,
+      "buttonLeft": 24,
+      "buttonRight": 175,
+      "clickable": true,
+      "tableViewport": 942,
+      "tableContent": 942
+    },
+    {
+      "width": 1366,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1366,
+      "buttonLeft": 24,
+      "buttonRight": 187,
+      "clickable": true,
+      "tableViewport": 1028,
+      "tableContent": 1028
+    },
+    {
+      "width": 1440,
+      "rtl": true,
+      "headerOverflow": 0,
+      "sidebarRight": 1440,
+      "buttonLeft": 24,
+      "buttonRight": 187,
+      "clickable": true,
+      "tableViewport": 1102,
+      "tableContent": 1102
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58",
+  "denied": "error\n\nتعذر جلب المنتجات من قاعدة البيانات\n\npermission-denied\n\nإعادة المحاولة"
+}

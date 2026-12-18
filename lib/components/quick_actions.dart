@@ -2,6 +2,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
+import '../services/operator_session.dart';
+
 import '../core/config/feature_flags.dart';
 import '../core/config/feature_flags_provider.dart';
 
@@ -10,6 +12,7 @@ class QuickActions extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     final flags = context.watch(featureFlagsProvider);
 
     return div(
@@ -21,11 +24,11 @@ class QuickActions extends StatelessComponent {
         ]),
         div(classes: 'grid grid-cols-1 gap-2.5', [
           // Quick Action: Add New Product (Always active in MVP)
-          if (flags.isEnabled(AppFeature.productsInventory))
+          if (operator.admin && flags.isEnabled(AppFeature.productsInventory))
             a(
               classes:
                   'w-full flex items-center justify-between p-3 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/20 text-primary transition-all group shadow-sm',
-              href: './add-product',
+              href: operator.link('./add-product'),
               [
                 div(classes: 'flex items-center gap-3', [
                   div(classes: 'w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-xs', [

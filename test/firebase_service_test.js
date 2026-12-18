@@ -31,7 +31,7 @@ function bridge(hostname) {
     }},
   };
   vm.runInNewContext(fs.readFileSync('web/firebase.js','utf8'),context);
-  return {read:context.window.readCatalog,calls,rejected};
+  return {read:context.window.readCatalog,request:context.window.dashboardRequest,calls,rejected};
 }
 
 test('Emulator mode cannot connect from a non-loopback host',async()=>{
@@ -54,9 +54,22 @@ test('A scoped permission error is propagated once without REST or another colle
   const {read,calls,rejected}=bridge('127.0.0.1');
   await assert.rejects(read('Products','store_02',null,false),error=>error===rejected);
   assert.deepEqual(calls.map(c=>c.slice(0,c[0]==='auth'?2:undefined)),[
-    ['initialize','lipsak-97e24','lipsak-97e24.firebasestorage.app','lipsak-97e24.firebaseapp.com'],
+    ['initialize','demo-lipsak-97e24','lipsak-97e24.firebasestorage.app','lipsak-97e24.firebaseapp.com'],
     ['firestore','127.0.0.1',8080],['auth','http://127.0.0.1:9099'],
     ['storage','127.0.0.1',9199],['me-central1','127.0.0.1',5001],
     ['collection','Products'],['where','storeId','==','store_02'],
   ]);
+});
+
+test('The login bridge refuses a production host without initializing any SDK',async()=>{
+  const {request,calls}=bridge('dashboard.example');
+  assert.deepEqual(JSON.parse(await request('{"operation":"login"}')),{error:'unavailable'});
+  assert.deepEqual(calls,[]);
+});
+
+test('No management read or assignment leaves the signed-out browser',async()=>{
+  const {request,calls}=bridge('localhost');
+  assert.deepEqual(JSON.parse(await request('{"operation":"products","allStores":true}')),{error:'unauthenticated'});
+  assert.deepEqual(JSON.parse(await request('{"operation":"membership","action":"grant"}')),{error:'unavailable'});
+  assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
 });

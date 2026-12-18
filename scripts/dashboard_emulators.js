@@ -1,0 +1,35 @@
+// node scripts/dashboard_emulators.js <customer-root>
+// Disposable Functions source, unmodified customer rules and installed dependencies.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const {spawn} = require('node:child_process');
+if (!process.argv[2]) throw Error('Supply the customer checkout');
+const customer = path.resolve(process.argv[2]);
+const root = path.resolve('build/phase12_2/emulators');
+const source = path.join(root, 'functions');
+fs.mkdirSync(source, {recursive: true});
+for (const name of ['firestore.rules', 'storage.rules']) {
+  fs.copyFileSync(path.join(customer, name), path.join(root, name));
+}
+const modules = path.join(source, 'node_modules');
+const installed = path.join(customer, 'functions/node_modules');
+if (!fs.existsSync(modules)) fs.symlinkSync(installed, modules, 'junction');
+if (fs.realpathSync(modules) !== fs.realpathSync(installed)) throw Error('Unexpected dependency directory');
+const {dependencies} = JSON.parse(fs.readFileSync(path.join(customer, 'functions/package.json')));
+fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolated-dashboard',
+  private:true, main:'dashboard.js', engines:{node:'20'}, dependencies}));
+fs.copyFileSync('emulator/dashboard.js', path.join(source, 'dashboard.js'));
+const local = port => ({host:'127.0.0.1', port});
+fs.writeFileSync(path.join(root,'firebase.json'), JSON.stringify({
+  functions:{source:'functions'}, firestore:{rules:'firestore.rules'}, storage:{rules:'storage.rules'},
+  emulators:{auth:local(9099), firestore:local(8080), storage:local(9199), functions:local(5001),
+    ui:{enabled:false}, singleProjectMode:true}
+}, null, 2));
+const env = {...process.env, JAVA_TOOL_OPTIONS:'-Duser.language=en -Duser.country=US',
+  FIREBASE_CLI_DISABLE_USAGE:'true', CI:'true'};
+delete env.GOOGLE_APPLICATION_CREDENTIALS;
+delete env.FIREBASE_TOKEN;
+const child = spawn('firebase', ['emulators:start','--only','auth,firestore,storage,functions',
+  '--project','demo-lipsak-97e24'], {cwd:root, stdio:'inherit', env, shell:process.platform==='win32'});
+child.on('exit', code => {process.exitCode = code ?? 1;});

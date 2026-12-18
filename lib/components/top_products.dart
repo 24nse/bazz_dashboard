@@ -2,6 +2,8 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
+import '../services/operator_session.dart';
+
 import '../features/inventory/presentation/providers/inventory_providers.dart';
 
 /// Top / Recent Products card for Dashboard, displaying live products from Firestore.
@@ -10,6 +12,7 @@ class TopProducts extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
     final productsAsync = context.watch(productsNotifierProvider);
     final products = productsAsync.asData?.value ?? [];
 
@@ -23,7 +26,7 @@ class TopProducts extends StatelessComponent {
           ]),
           a(
             classes: 'font-label-sm text-label-sm text-primary font-bold hover:underline',
-            href: './products',
+            href: operator.link('./products'),
             [Component.text('عرض الكل')],
           ),
         ]),
