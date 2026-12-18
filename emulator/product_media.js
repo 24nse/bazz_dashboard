@@ -17,7 +17,9 @@ async function validateMedia(files, fail, fields) {
     if (!file || typeof file !== 'object' || Array.isArray(file)) fail('invalid-argument', 'Invalid image');
     fields(file, ['slot', 'type', 'name', 'base64']);
     const {slot, type, name, base64} = file;
-    if (!['thumbnail', 'gallery-1', 'gallery-2', 'gallery-3'].includes(slot) || slots.has(slot)) {
+    const known = ['thumbnail', 'gallery-1', 'gallery-2', 'gallery-3'].includes(slot) ||
+      (typeof slot === 'string' && /^variation-(?:0|[1-9][0-9]?)$/.test(slot));
+    if (!known || slots.has(slot)) {
       fail('invalid-argument', 'Invalid image slot');
     }
     slots.add(slot);

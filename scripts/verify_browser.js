@@ -8,7 +8,8 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const catalogOnly = process.argv.includes('--catalog');
 const productOnly = process.argv.includes('--products');
-const evidence = productOnly ? 'phase_12_4_evidence' : catalogOnly ? 'phase_12_3_evidence' : 'phase_12_2_evidence';
+const variationsOnly = process.argv.includes('--variations');
+const evidence = variationsOnly ? 'phase_13_evidence' : productOnly ? 'phase_12_4_evidence' : catalogOnly ? 'phase_12_3_evidence' : 'phase_12_2_evidence';
 fs.mkdirSync(evidence, {recursive:true});
 const profile = fs.mkdtempSync(path.join(os.tmpdir(),'jaspr-qa-'));
 const root = 'http://127.0.0.1:19442/bazz_dashboard/';
@@ -249,6 +250,12 @@ async function run(){
   for(const name of ['Page','Runtime','Network','Fetch'])await cmd(name+'.enable');
   log.chrome=(await cmd('Browser.getVersion')).product;
   await resize(1440);
+  if (variationsOnly) {
+    await require('./verify_variation_browser')({assert, fs, path, evidence, actors, log, cmd, evaluate, until,
+      capture, pass, resize, navigate, signIn, logout, signedOut, wait, confirmNext});
+    assert.deepEqual(log.exceptions, []); assert.deepEqual(log.blocked, []);
+    return;
+  }
   if (productOnly) {
     await require('./verify_product_browser')({
       assert, fs, path, evidence, actors, log, cmd, evaluate, until, capture, pass, resize,

@@ -1,0 +1,20 @@
+# Phase 13 testing and security
+
+## Fresh results
+
+- **PASS — Release and dashboard checks.** Dart analysis, the existing dashboard assertion suite, eight JavaScript boundary checks and Jaspr build passed. The tracked JavaScript bundle matches the compiled release used by Chrome. [Analysis](phase_13_evidence/dart-analysis.txt) · [Dashboard assertions](phase_13_evidence/dashboard-tests.txt) · [JavaScript tests](phase_13_evidence/javascript-checks.txt) · [Release build](phase_13_evidence/release-build.txt)
+- **PASS — Focused authorization and inventory.** 48 focused checks passed. The suite covers invalid and duplicate combinations, stable IDs, precision, forbidden type conversion, forged store and variation targets, direct SDK movement denial, negative stock, stale revisions, idempotency conflicts, live membership checks and variation media validation. The 43 previous product and media security assertions also passed against the extended writer. [Focused security](phase_13_evidence/security.json) · [Product and media replay](phase_13_evidence/product-media-regression.json)
+- **PASS — Real trusted order handler.** Ten scenarios passed on the exact browser-created variable product using the compiled, unchanged customer `placeOrder`. Actual purchases ran alongside manual adjustments. Failure, replay, stock conservation, per-store SubOrder, pending COD and stale editor cases passed. [Concurrency log](phase_13_evidence/order-inventory.json) · [Emulator startup](phase_13_evidence/emulator-startup.txt)
+- **PASS — Customer compatibility.** Four focused checks parsed the real Firestore product and category relationship, exercised exact variation selection, priced the selected row through the unchanged controller, added distinct rows through the unchanged CartController, and decoded the actual variation WebP. A test-only path provider points the customer's local cart storage at a scratch directory. Real Firestore and Storage HTTP calls still go to loopback. [Customer probe](phase_13_evidence/customer-contract.txt)
+- **PASS — Chrome.** Eight scenarios passed in Chrome, with no uncaught exceptions or off-target requests. Duplicate options and invalid prices were rejected. Stable edit IDs, a sparse combination set, local image preview, pending drafts, refresh, unauthorized access, movement history, stale rejection and store switching were exercised. [Browser request and viewport log](phase_13_evidence/browser.json) · [Product and Storage evidence](phase_13_evidence/documents.json)
+
+## Chrome captures
+
+- [Local generated draft with excluded combination](phase_13_evidence/variation-draft.png) · [Published variable product](phase_13_evidence/variable-published.png) · [Stale revision after inventory update](phase_13_evidence/stale-editor.png)
+- Inventory and Products retained RTL layout without header or page overflow. [900 px](phase_13_evidence/inventory-900.png) · [1024 px](phase_13_evidence/inventory-1024.png) · [1440 px](phase_13_evidence/inventory-1440.png)
+
+## Boundaries
+
+- **PARTIAL — Customer aggregate and preselection display.** The unchanged order handler and listing-price contract require the outstanding approvals in the [inventory report](INVENTORY_MANAGEMENT_AND_CONCURRENCY_REPORT.md) and [pricing report](PRODUCT_VARIATIONS_AND_PRICING_REPORT.md). The isolated customer flow used a zero top-level stock guard and selected-variation pricing.
+- **NOT TESTED this phase — Android runtime and full customer journeys.** No APK or Android emulator was needed. The exact customer controller and decoder probes covered the affected contracts. Earlier customer full-suite results and the 75-case broad authorization baseline are inherited. Shared authentication, Firestore rules and the previous Storage overlay were unchanged.
+- **NOT TESTED — Production.** The suite ran locally. Node 26 was the host runtime despite the customer Functions manifest targeting Node 20. The test-only order and delivery-pricing flags were enabled only in the staged suite and were disabled when verification ended. No customer order source or production configuration was edited.

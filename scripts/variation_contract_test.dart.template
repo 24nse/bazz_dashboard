@@ -1,0 +1,188 @@
+// Run in the isolated customer test copy using the original customer Firebase model factories.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint, Timestamp;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lipsk/features/shop/models/product_model.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:lipsk/features/shop/controllers/variation_controller.dart';
+import 'package:lipsk/features/shop/controllers/product_controller.dart';
+import 'package:lipsk/features/shop/controllers/cart_controller.dart';
+import 'package:lipsk/features/shop/models/product_category_model.dart';
+import 'package:lipsk/features/shop/models/product_model.dart';
+
+dynamic field(Map<String, dynamic> value) {
+  final key = value.keys.single;
+  final data = value[key];
+  return switch (key) {
+    'arrayValue' => [for (final entry in data['values'] ?? []) field(entry)],
+    'mapValue' => fields(data['fields'] ?? {}),
+    'integerValue' => int.parse(data),
+    'geoPointValue' => GeoPoint(data['latitude'], data['longitude']),
+    'timestampValue' => Timestamp.fromDate(DateTime.parse(data)),
+    'booleanValue' || 'doubleValue' || 'stringValue' => data,
+    _ => throw FormatException('Unexpected Firestore type $key'),
+  };
+}
+
+Map<String, dynamic> fields(Map<String, dynamic> data) =>
+    data.map((key, value) => MapEntry(key,field(value)));
+
+const namespace = 'demo-lipsak-97e24';
+const base = 'http://127.0.0.1:8080/v1/projects/$namespace/databases/(default)/documents';
+
+Future<dynamic> readJson(String path, {Map<String, dynamic>? payload}) async {
+  final client = _LoopbackHttp().client();
+  try {
+    final uri = Uri.parse('$base$path');
+    final request = payload == null ? await client.getUrl(uri) : await client.postUrl(uri);
+    if (payload != null) {
+      request.headers.contentType = ContentType.json;
+      request.write(jsonEncode(payload));
+    }
+    final response = await request.close();
+    expect(response.statusCode, 200);
+    return jsonDecode(await response.transform(utf8.decoder).join());
+  } finally {
+    client.close();
+  }
+}
+
+Map<String, Map<String, dynamic>> parseDocs(Iterable<dynamic> docs) => {
+  for (final doc in docs)
+    (doc['name'] as String).split('/').last: fields(doc['fields']),
+};
+
+Future<Map<String, Map<String, dynamic>>> query(String collection, String field, Object value) async {
+  final result = await readJson(':runQuery', payload: {
+    'structuredQuery': {
+      'from': [{'collectionId': collection}],
+      'where': {'fieldFilter': {
+        'field': {'fieldPath': field}, 'op': 'EQUAL',
+        'value': {value is bool ? 'booleanValue' : 'stringValue': value},
+      }},
+    }
+  }) as List;
+  return parseDocs(result.where((r) => r['document'] != null).map((r) => r['document']));
+}
+
+// Flutter test's default HTTP override blocks all sockets. This probe only uses
+// the hardcoded local Firestore and Storage emulator endpoints.
+class _LoopbackHttp extends HttpOverrides {
+  HttpClient client() => super.createHttpClient(null)..findProxy = (_) => 'DIRECT';
+}
+
+class _ProbePaths extends PathProviderPlatform {
+  _ProbePaths(this.path);
+  final String path;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final snapshot = jsonDecode(File('variation_documents.json').readAsStringSync()) as Map;
+  final path = snapshot['productPath'] as String;
+  final id = path.split('/').last;
+  late Map<String, dynamic> data;
+  late ProductModel product;
+
+  setUpAll(() async {
+    final doc = await readJson('/$path');
+    data = fields(doc['fields']);
+    product = ProductModel.fromJson(data, id: id);
+  });
+
+  test('The customer product model and category query resolve the browser product', () async {
+    expect(product.id, data['id']);
+    expect(product.productType, 'variable');
+    expect(product.storeId, 'store_01');
+    expect(product.productAttributes.map((a) => a.name), ['Color', 'Size']);
+    expect(product.productAttributes.first.values, ['Black', 'White']);
+    expect(product.productVariations, hasLength(3));
+    expect(product.productVariations.map((v) => v.id),
+      (snapshot['created']['productVariations'] as List).map((v) => v['id']));
+    expect(product.stock, 0);
+    expect(data['createdAt'], isA<Timestamp>());
+    expect(ProductController().productPrice(product), '—');
+    final edges = await query('ProductCategory', 'categoryId', product.categoryId);
+    expect(edges.entries.map((e) => ProductCategoryModel.fromJson(e.value, id: e.key))
+        .where((edge) => edge.productId == id), hasLength(1));
+  });
+
+  test('Exact matching, selected prices and out-of-stock options use current controller behavior', () {
+    final choices = VariationController()..initForProduct(product);
+    choices.onAttributeSelected(product, 'Color', 'Black');
+    expect(choices.hasValidSelectionFor(product), false);
+    choices.onAttributeSelected(product, 'Size', 'M');
+    final row = choices.selectedVariationFor(product)!;
+    expect(row.sku, 'BLACK-M');
+    expect(choices.effectivePriceFor(product), 29.5);
+    expect(choices.originalPriceFor(product), 35.25);
+    expect(choices.stockFor(product), row.stock);
+    expect(choices.discountPercentFor(product), 16);
+    choices.initForProduct(product, forceReset: true);
+    choices.onAttributeSelected(product, 'Color', 'black');
+    choices.onAttributeSelected(product, 'Size', 'M');
+    expect(choices.selectedVariationFor(product), isNull);
+    choices.initForProduct(product, forceReset: true);
+    choices.onAttributeSelected(product, 'Color', 'White');
+    expect(choices.isAttributeValueAvailable(product, 'Size', 'M'), false);
+    expect(choices.isAttributeValueAvailable(product, 'Size', 'L'), false);
+    choices.onAttributeSelected(product, 'Size', 'M');
+    expect(choices.selectedVariationFor(product)?.stock, 0);
+    choices.onAttributeSelected(product, 'Size', 'L');
+    expect(choices.selectedVariationFor(product), isNull);
+  });
+
+  test('The original cart controller uses stable variation identity and the selected sale price', () async {
+    final directory = Directory('test-cart-state')..createSync(recursive: true);
+    PathProviderPlatform.instance = _ProbePaths(directory.absolute.path);
+    await GetStorage('GetStorage', directory.absolute.path).initStorage;
+    final choices = Get.put(VariationController());
+    addTearDown(() => Get.delete<VariationController>());
+    final cart = CartController(remoteSyncEnabled: false);
+    choices.initForProduct(product);
+    expect(cart.addToCart(product), false);
+    choices.onAttributeSelected(product, 'Color', 'Black');
+    choices.onAttributeSelected(product, 'Size', 'M');
+    final first = choices.selectedVariationFor(product)!;
+    expect(cart.addToCart(product), true);
+    expect(cart.cartItems.single.variationId, first.id);
+    expect(cart.cartItems.single.price, 29.5);
+    expect(cart.cartItems.single.image, first.image);
+    choices.onAttributeSelected(product, 'Size', 'L');
+    final second = choices.selectedVariationFor(product)!;
+    expect(cart.addToCart(product), true);
+    expect(cart.cartItems.last.variationId, second.id);
+    expect(cart.cartItems.first.cartKey, isNot(cart.cartItems.last.cartKey));
+    expect(cart.cartItems.last.price, 31);
+  });
+
+  test('The Flutter image decoder reads a real variation Storage object', () async {
+    final image = product.productVariations.first.image;
+    final url = Uri.parse(image);
+    expect(url.origin, 'http://127.0.0.1:9199');
+    expect(url.path, startsWith('/v0/b/lipsak-97e24.firebasestorage.app/o/'));
+    final client = _LoopbackHttp().client();
+    try {
+      final response = await (await client.getUrl(url)).close();
+      expect(response.statusCode, 200);
+      final buffer = BytesBuilder();
+      await for (final chunk in response) { buffer.add(chunk); }
+      final codec = await ui.instantiateImageCodec(buffer.takeBytes());
+      try {
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 40);
+        expect(frame.image.height, 24);
+        frame.image.dispose();
+      } finally { codec.dispose(); }
+    } finally { client.close(); }
+  });
+}

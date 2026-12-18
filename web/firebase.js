@@ -71,7 +71,7 @@
         await auth.signOut();
         return '{}';
       }
-      if (!['session', 'products', 'catalog', 'membership'].includes(data.operation)) throw Error('Unsupported request');
+      if (!['session', 'products', 'catalog', 'membership', 'inventory'].includes(data.operation)) throw Error('Unsupported request');
       const current = auth.currentUser;
       if (!current) return JSON.stringify({error:'unauthenticated'});
       const response = await operator.httpsCallable('dashboardOperator', {timeout:15000})(data);

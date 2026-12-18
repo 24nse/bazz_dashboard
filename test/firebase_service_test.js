@@ -88,3 +88,12 @@ test('Signed-out product upload stops before reading files or making a request',
   assert.deepEqual(JSON.parse(response),{error:'unauthenticated'});
   assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
 });
+
+test('Signed-out inventory requests never leave the browser', async () => {
+  const {request,calls}=bridge('localhost');
+  for (const action of ['read','adjust']) {
+    const response=await request(JSON.stringify({operation:'inventory',action,id:'test-product'}));
+    assert.deepEqual(JSON.parse(response),{error:'unauthenticated'});
+  }
+  assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
+});

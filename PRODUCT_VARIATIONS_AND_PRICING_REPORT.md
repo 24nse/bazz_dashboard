@@ -1,0 +1,15 @@
+# Product variations and pricing
+
+## Verified dashboard behavior
+
+- **PASS — Dynamic options and sparse combinations.** The existing Jaspr product form supports multiple named attributes and comma-separated options. It trims new input and rejects duplicate names, option values and complete combinations. Color and Size use the same path as any other attribute. Generation reuses the ID for the same offered map. The operator can leave a combination out before publishing. The 48-combination limit bounds generation and Firestore document growth.
+- **PASS — Published identities.** A published product keeps its type, and each published variation keeps its ID and exact attributes. Existing rows cannot be removed or assigned another combination. Adding another option under an existing dimension is supported. A new dimension on an already published product would change what an existing cart selection means and requires a separate migration decision. No archive field or hidden hard-delete path exists.
+- **PASS — Selected pricing and media.** Variations store independent regular and sale prices. The writer validates decimal cents and uses the customer zero-sale convention. Stocked variations must have a positive regular price because the current checkout rejects a zero price. One complete save can upload at most four files across product and variation slots, with the existing image validation, pending privacy and rollback behavior. Existing objects and untouched variation image references are preserved.
+
+The Chrome product included Black/M, Black/L and White/M. White/L was excluded and White/M was published with zero stock. Black/M kept its identity while its regular and sale prices changed from 32.00 and 27.50 to 35.25 and 29.50. The thumbnail and optional variation image were uploaded by Chrome. The actual Firestore product, category link inputs, variation IDs, opening movements and downloaded object hashes come from the isolated suite. [Publication evidence](phase_13_evidence/documents.json)
+
+## Customer behavior and approval boundary
+
+**PASS — Current selected behavior.** The unchanged customer variation controller matches the complete attribute map case-sensitively, marks unavailable combinations by stock, and selects sale price only when positive and below regular. The cart uses the exact variation ID, store and attributes. The focused test checks these behaviors with the actual Firestore product and decodes the uploaded WebP. [Customer probe](phase_13_evidence/customer-contract.txt)
+
+**BLOCKED — Catalog display-price projection.** Customer catalog cards and unselected product details use the product-level price pair. There is no customer helper for a variation price range. The dashboard displays a range from stocked, priced rows, while the new customer-facing product-level pair remains zero until the requested price projection is approved. Product details and checkout can use the selected variation's independent price. Existing products retain their existing product-level pair. [Contract and requested decisions](VARIATION_AND_INVENTORY_CONTRACT.md)

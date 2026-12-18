@@ -3,11 +3,12 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {spawn} = require('node:child_process');
+const {spawn, spawnSync} = require('node:child_process');
 if (!process.argv[2]) throw Error('Supply the customer checkout');
 const customer = path.resolve(process.argv[2]);
 const root = path.resolve('build/phase12_2/emulators');
 const source = path.join(root, 'functions');
+const testOrders = process.argv.includes('--with-orders');
 fs.mkdirSync(source, {recursive: true});
 for (const name of ['firestore.rules', 'storage.rules']) {
   fs.copyFileSync(path.join(customer, name), path.join(root, name));
@@ -25,10 +26,21 @@ if (!fs.existsSync(modules)) fs.symlinkSync(installed, modules, 'junction');
 if (fs.realpathSync(modules) !== fs.realpathSync(installed)) throw Error('Unexpected dependency directory');
 const {dependencies} = JSON.parse(fs.readFileSync(path.join(customer, 'functions/package.json')));
 fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolated-dashboard',
-  private:true, main:'dashboard.js', engines:{node:'20'}, dependencies}));
-for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js']) {
+  private:true, main:testOrders?'orders-and-dashboard.js':'dashboard.js', engines:{node:'20'}, dependencies}));
+for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js']) {
   fs.copyFileSync(path.join('emulator', file), path.join(source, file));
 }
+if (testOrders) {
+  const tsconfig = path.join(customer,'functions','tsconfig.json');
+  const compiler = path.join(installed,'typescript','bin','tsc');
+  const built = spawnSync(process.execPath,[compiler,'--project',tsconfig,'--outDir',path.join(source,'customer-order')],
+    {stdio:'inherit'});
+  if (built.status !== 0) throw Error('Unchanged customer Functions build failed');
+  fs.writeFileSync(path.join(source,'orders-and-dashboard.js'),
+    "module.exports={...require('./dashboard'),...require('./customer-order/index')};\n");
+}
+fs.writeFileSync(path.join(source,'.env.local'),
+  'ORDER_PLACEMENT_ENABLED=' + testOrders + '\nDELIVERY_PRICING_CONFIGURED=' + testOrders + '\n');
 const local = port => ({host:'127.0.0.1', port});
 fs.writeFileSync(path.join(root,'firebase.json'), JSON.stringify({
   functions:{source:'functions'}, firestore:{rules:'firestore.rules'}, storage:{rules:'storage.rules'},
@@ -39,6 +51,8 @@ const env = {...process.env, JAVA_TOOL_OPTIONS:'-Duser.language=en -Duser.countr
   FIREBASE_CLI_DISABLE_USAGE:'true', CI:'true'};
 delete env.GOOGLE_APPLICATION_CREDENTIALS;
 delete env.FIREBASE_TOKEN;
+delete env.ORDER_PLACEMENT_ENABLED;
+delete env.DELIVERY_PRICING_CONFIGURED;
 const child = spawn('firebase', ['emulators:start','--only','auth,firestore,storage,functions',
   '--project','demo-lipsak-97e24'], {cwd:root, stdio:'inherit', env, shell:process.platform==='win32'});
 child.on('exit', code => {process.exitCode = code ?? 1;});

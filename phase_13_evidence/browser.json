@@ -1,0 +1,299 @@
+{
+  "bundleSha256": "401b6b69ff3551ee508ab3f73f9329c908287c5b89adbf97cbd5654c27f4e2e4",
+  "time": "2026-12-18T18:13:40.362Z",
+  "checks": [
+    "Duplicate option rejected; refresh discarded unpublished attributes without any write",
+    "Generated a sparse product, rejected invalid price, uploaded images and committed opening movements",
+    "Price edit retained variation IDs, image and current quantities",
+    "Trusted Stock In returned quantity 10 and displayed opening and manual history with total 13",
+    "Inventory and product shell fitted 900, 1024 and 1440 px in RTL",
+    "Inventory change invalidated a stale price revision and refresh loaded the current quantity",
+    "Cross-store direct history route failed closed",
+    "Switching the store discarded the previous variation draft"
+  ],
+  "authChecks": [],
+  "operations": [
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "inventory",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28",
+      "action": "read"
+    },
+    {
+      "operation": "inventory",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28",
+      "action": "adjust"
+    },
+    {
+      "operation": "inventory",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28",
+      "action": "read"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "saveProduct",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "inventory",
+      "scope": "store_02",
+      "id": "6334de1d-c490-4526-8c87-d5aaf8f00c28",
+      "action": "read"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_01",
+      "collection": "Brands",
+      "action": "list"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_02",
+      "collection": "Categories",
+      "action": "list"
+    },
+    {
+      "operation": "catalog",
+      "scope": "store_02",
+      "collection": "Brands",
+      "action": "list"
+    }
+  ],
+  "widths": [
+    {
+      "width": 900,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1024,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    },
+    {
+      "width": 1440,
+      "rtl": true,
+      "headerOverflow": 0,
+      "overflow": 0
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58",
+  "dialogs": [
+    {
+      "type": "beforeunload",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "beforeunload",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    }
+  ]
+}

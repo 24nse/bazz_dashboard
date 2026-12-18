@@ -4,6 +4,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import '../services/operator_session.dart';
+import 'inventory_panel.dart';
 
 import '../features/inventory/data/models/product_model.dart';
 import '../features/inventory/presentation/providers/inventory_providers.dart';
@@ -11,7 +12,8 @@ import '../features/inventory/presentation/providers/inventory_providers.dart';
 /// The Products & Inventory Management Page in Jaspr for Matjar Nabdh.
 /// Fully dynamic with Riverpod state management and live Firestore root collection 'Products'.
 class ProductsPage extends StatelessComponent {
-  const ProductsPage({super.key});
+  const ProductsPage({this.inventoryId, super.key});
+  final String? inventoryId;
 
   @override
   Component build(BuildContext context) {
@@ -39,6 +41,9 @@ class ProductsPage extends StatelessComponent {
     return main_(
       classes: 'flex-1 overflow-y-auto custom-scroll p-space-xl space-y-6',
       [
+        if (inventoryId case final id?)
+          InventoryPanel(id, key: ValueKey(id)),
+
         // Top Breadcrumb & Page Title Bar
         div(classes: 'flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-surface-container-high/40', [
           div(classes: 'flex flex-col gap-1', [
@@ -377,18 +382,23 @@ class ProductsPage extends StatelessComponent {
   }
 
   static Component _buildProductRow(BuildContext context, ProductModel product) {
-    final editUrl = context.read(operatorProvider).link('./add-product', id: product.id);
+    final operator = context.read(operatorProvider);
+    final editUrl = operator.link('./add-product', id: product.id);
+    final inventoryUrl = Uri(path:'./products', queryParameters:{'inventory':product.id,
+      if (operator.storeId != null) 'store':operator.storeId!,
+    }).toString();
+    final prices = product.productVariations.where((row) => row.stock > 0 && row.price > 0)
+        .map((row) => row.salePrice > 0 && row.salePrice < row.price ? row.salePrice : row.price).toList()..sort();
     final stockLabel = product.isOutOfStock
         ? 'نفذت الكمية (0)'
         : (product.isLowStock
-            ? 'منخفض (${product.stock} قطع فقط)'
-            : 'متوفر (${product.stock} قطعة)');
+            ? 'منخفض (${product.inventoryStock} قطع فقط)'
+            : 'متوفر (${product.inventoryStock} قطعة)');
 
     final stockColor = product.isOutOfStock
         ? 'red'
         : (product.isLowStock ? 'amber' : 'emerald');
 
-    final stockPercent = product.isOutOfStock ? 0 : (product.isLowStock ? 20 : 85);
 
     final colorClasses = switch (stockColor) {
       'emerald' => ('bg-emerald-500', 'text-emerald-700'),
@@ -445,18 +455,18 @@ class ProductsPage extends StatelessComponent {
         div(classes: 'font-price-sm text-price-sm text-on-surface font-bold', [
           Component.text('${product.effectivePrice} ر.س'),
         ]),
-        if (product.hasDiscount)
+        if (!product.isVariable && product.hasDiscount)
           div(classes: 'text-[11px] text-outline line-through', [
-            Component.text('${product.price} ر.س'),
+            Component.text(product.isVariable
+                ? (prices.isEmpty ? '—' : prices.first == prices.last
+                    ? '${prices.first} ر.س' : '${prices.first} – ${prices.last} ر.س')
+                : '${product.price} ر.س'),
           ]),
       ]),
       td(classes: 'py-4 px-4', [
         div(classes: 'flex items-center gap-1.5', [
           span(classes: 'w-2 h-2 rounded-full ${colorClasses.$1}', []),
           span(classes: 'font-semibold ${colorClasses.$2}', [Component.text(stockLabel)]),
-        ]),
-        div(classes: 'w-24 bg-surface-container-high h-1.5 rounded-full mt-1.5 overflow-hidden', [
-          div(classes: '${colorClasses.$1} h-full rounded-full', attributes: {'style': 'width: $stockPercent%'}, []),
         ]),
       ]),
       td(classes: 'py-4 px-4', [
@@ -488,6 +498,10 @@ class ProductsPage extends StatelessComponent {
             attributes: {'title': 'تعديل المنتج'},
             [span(classes: 'material-symbols-outlined text-[18px]', [Component.text('edit')])],
           ),
+
+          a(href: inventoryUrl, classes: 'p-1.5 rounded-lg hover:bg-primary/10 text-primary',
+            attributes:{'title':'إدارة المخزون','data-inventory':product.id},
+            [span(classes:'material-symbols-outlined text-[18px]', [Component.text('inventory_2')])]),
           button(
             classes: 'p-1.5 rounded-lg hover:bg-error-container hover:text-error transition-colors cursor-pointer',
             attributes: {'title': 'حذف من Firestore'},

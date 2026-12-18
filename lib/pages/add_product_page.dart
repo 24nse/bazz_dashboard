@@ -11,6 +11,7 @@ import '../features/inventory/presentation/providers/inventory_providers.dart';
 import '../services/firebase_service.dart';
 import '../services/operator_session.dart';
 import 'catalog_page.dart';
+import 'product_variation_editor.dart';
 
 class AddProductPage extends StatefulComponent {
   const AddProductPage({this.productId, super.key});
@@ -49,6 +50,9 @@ class _AddProductPageState extends State<AddProductPage> {
   bool dirty = false;
   double progress = 0;
   ProductModel? initial;
+  bool variableDraft = false;
+  VariationDraft variations = VariationDraft();
+  final variationImages = <String, _SelectedImage>{};
   late String _productId;
   _SelectedImage? thumbnailFile;
   List<_SelectedImage> galleryFiles = [];
@@ -58,7 +62,7 @@ class _AddProductPageState extends State<AddProductPage> {
   static const targetCollection = FirebaseService.products;
 
   bool get creating => initial == null;
-  bool get variable => initial?.productType == 'variable';
+  bool get variable => initial?.isVariable ?? variableDraft;
 
   @override
   void initState() {
@@ -109,6 +113,7 @@ class _AddProductPageState extends State<AddProductPage> {
         loadError = 'المنتج غير موجود';
       } else {
         initial = product;
+        variations = VariationDraft(product);
         title = product.title;
         description = product.description;
         sku = product.sku;
@@ -138,6 +143,10 @@ class _AddProductPageState extends State<AddProductPage> {
       image.dispose();
     }
     galleryFiles = [];
+    for (final image in variationImages.values) {
+      image.dispose();
+    }
+    variationImages.clear();
   }
 
   void _choose(List<web.File> files, {required bool main}) {
@@ -193,6 +202,22 @@ class _AddProductPageState extends State<AddProductPage> {
     message = text;
   });
 
+  void _chooseVariationImage(String id, web.File file) {
+    if (saving) return;
+    if (file.size < 1 ||
+        file.size > 5 * 1024 * 1024 ||
+        !['image/jpeg', 'image/png', 'image/webp'].contains(file.type)) {
+      _showError('اختر صورة صالحة، بحد أقصى 5 ميغابايت');
+      return;
+    }
+    setState(() {
+      variationImages.remove(id)?.dispose();
+      variationImages[id] = _SelectedImage(file);
+      dirty = true;
+      message = null;
+    });
+  }
+
   void _save(OperatorAccess operator) {
     if (saving) return;
     if (title.trim().isEmpty ||
@@ -224,6 +249,7 @@ class _AddProductPageState extends State<AddProductPage> {
       return;
     }
     if (creating &&
+        !variable &&
         (quantity == null ||
             !quantity.isFinite ||
             quantity < 0 ||
@@ -233,9 +259,19 @@ class _AddProductPageState extends State<AddProductPage> {
       return;
     }
     if (previous != null &&
-        (previous.revision == null || !['simple', 'variable'].contains(previous.productType))) {
+        (previous.revision == null ||
+            (!previous.isVariable && previous.productType.toLowerCase() != 'simple'))) {
       _showError('لا يمكن حفظ هذا السجل من النموذج الحالي');
       return;
+    }
+    Map<String, Object?>? definition;
+    if (variable && (creating || variations.changed || variationImages.isNotEmpty)) {
+      try {
+        definition = variations.toPayload();
+      } on FormatException catch (error) {
+        _showError(error.message);
+        return;
+      }
     }
     final terms = keywords
         .split(RegExp('[,،]'))
@@ -252,10 +288,27 @@ class _AddProductPageState extends State<AddProductPage> {
       if (terms.join(',') != previous?.searchKeywords.join(',')) 'searchKeywords': terms,
       if (!variable && regular != previous?.price) 'price': regular,
       if (!variable && sale != previous?.salePrice) 'salePrice': sale,
-      if (creating) 'stock': quantity!.toInt(),
+      if (creating && !variable) 'stock': quantity!.toInt(),
     };
     final files = [if (thumbnailFile case final main?) main.file, ...galleryFiles.map((image) => image.file)];
-    if (patch.isEmpty && files.isEmpty) {
+    final slots = [
+      if (thumbnailFile != null) 'thumbnail',
+      for (var i = 0; i < galleryFiles.length; i++) 'gallery-${i + 1}',
+    ];
+    if (definition != null) {
+      for (final (index, row) in variations.offered.indexed) {
+        final image = variationImages[row.id];
+        if (image != null) {
+          files.add(image.file);
+          slots.add('variation-$index');
+        }
+      }
+    }
+    if (files.length > 4) {
+      _showError('يمكن رفع أربع صور كحد أقصى في كل عملية حفظ');
+      return;
+    }
+    if (patch.isEmpty && files.isEmpty && definition == null) {
       _showError('لا توجد تغييرات لحفظها');
       return;
     }
@@ -272,10 +325,9 @@ class _AddProductPageState extends State<AddProductPage> {
         'storeId': storeId,
         'patch': patch,
         if (previous != null) 'revision': previous.revision,
-        'slots': [
-          if (thumbnailFile != null) 'thumbnail',
-          for (var i = 0; i < galleryFiles.length; i++) 'gallery-${i + 1}',
-        ],
+        if (creating && variable) 'productType': 'variable',
+        if (definition != null) 'variations': definition,
+        'slots': slots,
       },
       files,
       (value) {
@@ -419,6 +471,51 @@ class _AddProductPageState extends State<AddProductPage> {
           [Component.text(progress < 1 ? 'رفع الصور ${(progress * 100).round()}٪' : 'جارٍ التحقق والحفظ…')],
         ),
 
+      if (creating)
+        label(classes: 'block space-y-2', [
+          span([Component.text('نوع المنتج')]),
+          select(
+            id: 'variation-type',
+            classes: _field,
+            disabled: saving,
+            onChange: (values) => setState(() {
+              variableDraft = values.firstOrNull == 'variable';
+              dirty = true;
+            }),
+            [
+              option(value: 'simple', selected: !variable, [Component.text('منتج بسيط')]),
+              option(value: 'variable', selected: variable, [Component.text('منتج متعدد الخيارات')]),
+            ],
+          ),
+        ]),
+      if (variable)
+        ProductVariationEditor(
+          draft: variations,
+          disabled: saving,
+          change: (update) => setState(() {
+            update();
+            variations.changed = true;
+            dirty = true;
+          }),
+          generate: () {
+            try {
+              setState(() {
+                variations.regenerate(() => web.window.crypto.randomUUID());
+                dirty = true;
+                message = null;
+              });
+            } on FormatException catch (error) {
+              _showError(error.message);
+            }
+          },
+          preview: (id) => variationImages[id]?.preview,
+          chooseImage: _chooseVariationImage,
+          removeImage: (id) => setState(() {
+            variationImages.remove(id)?.dispose();
+            dirty = true;
+          }),
+        ),
+
       // Main Two-Column Layout (Form Body)
       div(classes: 'grid grid-cols-1 lg:grid-cols-3 gap-space-xl items-start', [
         // Left Column (Wide, 2/3): Core Product Details & Media
@@ -490,100 +587,101 @@ class _AddProductPageState extends State<AddProductPage> {
             ],
           ),
 
-          // 2. Pricing, Sale & Discounts Form Card
-          div(
-            classes:
-                'bg-surface-container-lowest p-space-lg rounded-2xl border border-surface-container-high/40 shadow-sm space-y-4',
-            [
-              div(
-                classes: 'flex items-center justify-between pb-2 border-b border-surface-container-high/30',
-                [
-                  div(classes: 'flex items-center gap-2', [
-                    span(classes: 'material-symbols-outlined text-primary text-[22px]', [
-                      Component.text('payments'),
+          // Variable pricing is edited in the variation table.
+          if (!variable)
+            div(
+              classes:
+                  'bg-surface-container-lowest p-space-lg rounded-2xl border border-surface-container-high/40 shadow-sm space-y-4',
+              [
+                div(
+                  classes: 'flex items-center justify-between pb-2 border-b border-surface-container-high/30',
+                  [
+                    div(classes: 'flex items-center gap-2', [
+                      span(classes: 'material-symbols-outlined text-primary text-[22px]', [
+                        Component.text('payments'),
+                      ]),
+                      h2(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
+                        Component.text('التسعير والتخفيضات (price & salePrice)'),
+                      ]),
                     ]),
-                    h2(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
-                      Component.text('التسعير والتخفيضات (price & salePrice)'),
+                    span(classes: 'text-xs text-outline font-mono', [
+                      Component.text('Schema: price, salePrice, saleLabel'),
+                    ]),
+                  ],
+                ),
+
+                div(classes: 'grid grid-cols-1 md:grid-cols-3 gap-4', [
+                  // Base Price (price)
+                  div([
+                    label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
+                      Component.text('السعر الأساسي (price) *'),
+                    ]),
+                    div(classes: 'relative', [
+                      input(
+                        id: 'input-price',
+                        disabled: saving || variable,
+                        classes:
+                            'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-price-sm text-price-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
+                        type: InputType.number,
+                        value: price,
+                        onInput: (num value) {
+                          price = value.isFinite ? value.toString() : '';
+                          dirty = true;
+                        },
+                        attributes: {'placeholder': '299', 'step': '0.5'},
+                      ),
+                      span(
+                        classes:
+                            'absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-outline bg-surface-container px-2 py-0.5 rounded-md',
+                        [Component.text('ر.س')],
+                      ),
                     ]),
                   ]),
-                  span(classes: 'text-xs text-outline font-mono', [
-                    Component.text('Schema: price, salePrice, saleLabel'),
-                  ]),
-                ],
-              ),
 
-              div(classes: 'grid grid-cols-1 md:grid-cols-3 gap-4', [
-                // Base Price (price)
-                div([
-                  label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                    Component.text('السعر الأساسي (price) *'),
+                  // Sale Price (salePrice)
+                  div([
+                    label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
+                      Component.text('سعر البيع المخفض (salePrice)'),
+                    ]),
+                    div(classes: 'relative', [
+                      input(
+                        id: 'input-sale-price',
+                        disabled: saving || variable,
+                        classes:
+                            'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-emerald-700 font-price-sm text-price-sm font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
+                        type: InputType.number,
+                        value: salePrice,
+                        onInput: (num value) {
+                          salePrice = value.isFinite ? value.toString() : '';
+                          dirty = true;
+                        },
+                        attributes: {'placeholder': '239', 'step': '0.5'},
+                      ),
+                      span(
+                        classes:
+                            'absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md',
+                        [Component.text('ر.س')],
+                      ),
+                    ]),
                   ]),
-                  div(classes: 'relative', [
+
+                  // Sale Label (saleLabel)
+                  div([
+                    label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
+                      Component.text('ملصق التخفيض (saleLabel)'),
+                    ]),
                     input(
-                      id: 'input-price',
-                      disabled: saving || variable,
+                      id: 'input-sale-label',
                       classes:
-                          'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-price-sm text-price-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
-                      type: InputType.number,
-                      value: price,
-                      onInput: (num value) {
-                        price = value.isFinite ? value.toString() : '';
-                        dirty = true;
-                      },
-                      attributes: {'placeholder': '299', 'step': '0.5'},
-                    ),
-                    span(
-                      classes:
-                          'absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-outline bg-surface-container px-2 py-0.5 rounded-md',
-                      [Component.text('ر.س')],
+                          'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
+                      type: InputType.text,
+                      value: _saleLabel(),
+                      disabled: true,
                     ),
                   ]),
                 ]),
-
-                // Sale Price (salePrice)
-                div([
-                  label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                    Component.text('سعر البيع المخفض (salePrice)'),
-                  ]),
-                  div(classes: 'relative', [
-                    input(
-                      id: 'input-sale-price',
-                      disabled: saving || variable,
-                      classes:
-                          'w-full h-11 pr-4 pl-14 rounded-xl border border-outline-variant/60 bg-surface text-emerald-700 font-price-sm text-price-sm font-bold focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
-                      type: InputType.number,
-                      value: salePrice,
-                      onInput: (num value) {
-                        salePrice = value.isFinite ? value.toString() : '';
-                        dirty = true;
-                      },
-                      attributes: {'placeholder': '239', 'step': '0.5'},
-                    ),
-                    span(
-                      classes:
-                          'absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md',
-                      [Component.text('ر.س')],
-                    ),
-                  ]),
-                ]),
-
-                // Sale Label (saleLabel)
-                div([
-                  label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                    Component.text('ملصق التخفيض (saleLabel)'),
-                  ]),
-                  input(
-                    id: 'input-sale-label',
-                    classes:
-                        'w-full h-11 px-4 rounded-xl border border-outline-variant/60 bg-surface text-on-surface font-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all',
-                    type: InputType.text,
-                    value: _saleLabel(),
-                    disabled: true,
-                  ),
-                ]),
-              ]),
-            ],
-          ),
+              ],
+            ),
 
           // Existing media card, backed by local files and object URLs.
           div(classes: _card, [
@@ -623,17 +721,18 @@ class _AddProductPageState extends State<AddProductPage> {
           ]),
           div(classes: _card, [
             _heading('inventory', 'المخزون والحالة'),
-            _textField(
-              'input-stock',
-              creating ? 'المخزون الأولي *' : 'المخزون الحالي',
-              stock,
-              (value) => stock = value,
-              number: true,
-              disabled: !creating,
-            ),
+            if (!variable)
+              _textField(
+                'input-stock',
+                creating ? 'المخزون الأولي *' : 'المخزون الحالي',
+                stock,
+                (value) => stock = value,
+                number: true,
+                disabled: !creating,
+              ),
             p([
               Component.text(
-                variable ? 'منتج متعدد الخيارات · الخيارات والأسعار والمخزون للقراءة فقط' : 'منتج بسيط',
+                variable ? 'منتج متعدد الخيارات · التعديل من جدول التركيبات وصفحة المخزون' : 'منتج بسيط',
               ),
             ]),
             p([Component.text(isActive ? 'الحالة: نشط' : 'الحالة: غير نشط')]),

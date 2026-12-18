@@ -1,6 +1,8 @@
 'use strict';
 const {createHash} = require('node:crypto');
 const {FieldValue} = require('firebase-admin/firestore');
+const {attributeKeys, variationKeys, isVariable, proposedVariations, writeAliases} = require('./variations');
+const {recordOpening} = require('./inventory');
 const {validateMedia, isolatedBucket, writeMedia, cleanMedia} = require('./product_media');
 
 const metadata = ['title', 'description', 'sku', 'categoryId', 'brandId', 'searchKeywords'];
@@ -33,9 +35,13 @@ function durableReference(reference) {
 }
 
 async function writeProduct({db, app, actor, data, authenticate, fail, deny, docId, fields, valid}) {
-  fields(data, ['operation', 'id', 'storeId', 'revision', 'patch', 'media']);
+  fields(data, ['operation', 'id', 'storeId', 'revision', 'patch', 'media', 'productType', 'variations']);
   const id = docId(data.id), storeId = docId(data.storeId);
   const create = data.revision === undefined;
+  const newType = data.productType ?? 'simple';
+  if ((create && !['simple','variable'].includes(newType)) || (!create && Object.hasOwn(data,'productType'))) {
+    fail('invalid-argument', 'Product-type conversion is unavailable');
+  }
   if (!create && (typeof data.revision !== 'string' || !data.revision || data.revision.length > 64)) {
     fail('invalid-argument', 'Revision required');
   }
@@ -64,7 +70,8 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
       patch.searchKeywords = [...new Set(v.map(t => t.trim()))];
     }
   }
-  if (create && ['title','sku','categoryId','brandId','price','salePrice','stock'].some(k => patch[k] === undefined)) {
+  const required = ['title','sku','categoryId','brandId', ...(newType === 'simple' ? ['price','salePrice','stock'] : [])];
+  if (create && required.some(k => patch[k] === undefined)) {
     fail('invalid-argument', 'Required product fields missing');
   }
 
@@ -81,16 +88,20 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
     if (create && product.exists) fail('already-exists', 'Product ID in use');
     if (!create && !product.exists) fail('not-found', 'Product missing');
     const before = product.data() ?? {};
-    const type = value(before, 'productType', ['ProductType','type','Type']);
+    const type = create ? newType : isVariable(before) ? 'variable' :
+      String(value(before, 'productType', ['ProductType','type','Type']) ?? '').toLowerCase();
     if (!create) {
       if (value(before, 'storeId', ['StoreId']) !== storeId) deny();
       if (product.updateTime.valueOf() !== data.revision) fail('aborted', 'Product was updated');
       if (!['simple','variable'].includes(type)) fail('failed-precondition', 'Unknown product type');
-      if (type === 'variable' && saleFields.some(k => Object.hasOwn(patch, k))) {
-        fail('invalid-argument', 'Variable price edits are unavailable');
-      }
     }
-    if (create || saleFields.some(k => Object.hasOwn(patch, k))) {
+    if (type === 'variable' && [...saleFields, 'stock'].some(k => Object.hasOwn(patch,k))) {
+      fail('invalid-argument', 'Use variation prices and opening quantities');
+    }
+    if (type !== 'variable' && data.variations !== undefined) fail('invalid-argument', 'Simple product cannot have variations');
+    if (type === 'variable' && create && data.variations === undefined) fail('invalid-argument', 'Variations required');
+    const definition = data.variations === undefined ? null : proposedVariations(before,data.variations,fail,fields);
+    if (type !== 'variable' && (create || saleFields.some(k => Object.hasOwn(patch, k)))) {
       const price = patch.price ?? Number(value(before, 'price'));
       const sale = patch.salePrice ?? Number(value(before, 'salePrice') ?? 0);
       if (!Number.isFinite(price) || price < 0 || !Number.isFinite(sale) || sale < 0 ||
@@ -104,15 +115,19 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
     const brandData = brandDoc.data();
     const brandName = value(brandData, 'name', ['Name']);
     const brandImage = value(brandData, 'image', ['Image']);
-    return {before, categoryId, brand: {id:brandId, name:typeof brandName === 'string' ? brandName : '',
+    return {before, categoryId, type, definition, brand: {id:brandId, name:typeof brandName === 'string' ? brandName : '',
       image:durableReference(brandImage) ? brandImage : ''}};
   }
 
   // Authorize the exact product and scope before allocating or decoding media.
-  await db.runTransaction(tx => check(tx, actor), {readOnly:true});
+  const validated = await db.runTransaction(tx => check(tx, actor), {readOnly:true});
   const media = await validateMedia(data.media ?? [], fail, fields);
   if (create && !media.some(file => file.slot === 'thumbnail')) fail('invalid-argument', 'Main image required');
-  if (!media.length && !Object.keys(patch).length) fail('invalid-argument', 'No changes');
+  const variationSlots = media.filter(file => file.slot.startsWith('variation-'));
+  if (variationSlots.some(file => !validated.definition?.rows[Number(file.slot.slice(10))])) {
+    fail('invalid-argument', 'Variation image does not match a submitted row');
+  }
+  if (!media.length && !Object.keys(patch).length && !validated.definition) fail('invalid-argument', 'No changes');
   const attempted = [];
   let mightHaveCommitted = false;
   try {
@@ -121,7 +136,7 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
     const liveActor = await authenticate();
     if (liveActor.uid !== actor.uid) deny();
     await db.runTransaction(async tx => {
-      const {before, categoryId, brand} = await check(tx, liveActor);
+      const {before, categoryId, brand, type, definition} = await check(tx, liveActor);
       const edges = db.collection('ProductCategory');
       const [lower, upper] = await Promise.all([
         tx.get(edges.where('productId', '==', id)), tx.get(edges.where('ProductId', '==', id)),
@@ -134,10 +149,23 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
       const next = {...patch};
       delete next.brandId;
       if (create || Object.hasOwn(patch, 'brandId')) next.brand = brand;
-      if (create) Object.assign(next, {id, storeId, productType:'simple', isActive:true,
+      if (create) Object.assign(next, {id, storeId, productType:type, isActive:true,
         isFeatured:false, createdAt:FieldValue.serverTimestamp(), description:patch.description ?? '',
         searchKeywords:patch.searchKeywords ?? []});
-      if (media.length) {
+      if (create && type === 'variable') {
+        // The current customer order handler accepts blank variation IDs through
+        // the simple branch. Leave the top-level fields unusable as an offer.
+        Object.assign(next, {stock:0, price:0, salePrice:0});
+      }
+      if (definition) {
+        const rows = definition.rows.map((row,index)=>{
+          const url = urls['variation-' + index];
+          return url ? {...row, image:url, ...(Object.hasOwn(row,'Image') ? {Image:url} : {})} : row;
+        });
+        writeAliases(before,next,attributeKeys,definition.attributes);
+        writeAliases(before,next,variationKeys,rows);
+      }
+      if (urls.thumbnail || Object.keys(urls).some(slot => slot.startsWith('gallery-'))) {
         const previousThumb = value(before, 'thumbnail') ?? '';
         const previousImages = value(before, 'images');
         const newGallery = Object.entries(urls).filter(([key]) => key.startsWith('gallery-')).map(([,url]) => url);
@@ -160,6 +188,8 @@ async function writeProduct({db, app, actor, data, authenticate, fail, deny, doc
         if (previousCategory !== categoryId && value(edge.data(), 'productId', ['ProductId']) === id &&
             value(edge.data(), 'categoryId') === previousCategory) tx.delete(edge.ref);
       }
+      if (create && type === 'simple') recordOpening(tx,ref,storeId,actor.uid,'',next.stock);
+      for (const open of definition?.openings ?? []) recordOpening(tx,ref,storeId,actor.uid,open.variationId,open.quantity);
       if (create) tx.create(ref, next);
       else tx.update(ref, next);
       mightHaveCommitted = true;

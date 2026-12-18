@@ -61,7 +61,7 @@ class _SessionGate extends StatelessComponent {
                 Route(
                   path: '/products',
                   title: 'إدارة المنتجات والمخزون | متجر نبض',
-                  builder: (context, state) => const ProductsPage(),
+                  builder: (context, state) => ProductsPage(inventoryId: state.queryParams['inventory']),
                 ),
                 Route(
                   path: '/add-product',

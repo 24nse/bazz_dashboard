@@ -436,8 +436,10 @@ class ProductModel {
   double? get discountPrice => (salePrice > 0 && salePrice < price) ? salePrice : null;
   bool get isPublished => isActive;
 
-  bool get isOutOfStock => stock <= 0;
-  bool get isLowStock => stock > 0 && stock <= 10;
+  bool get isVariable => productVariations.isNotEmpty || productType.toLowerCase() == 'variable';
+  int get inventoryStock => isVariable ? productVariations.fold(0, (total, row) => total + row.stock) : stock;
+  bool get isOutOfStock => inventoryStock <= 0;
+  bool get isLowStock => inventoryStock > 0 && inventoryStock <= 10;
   double get effectivePrice => (salePrice > 0 && salePrice < price) ? salePrice : price;
   bool get hasDiscount => salePrice > 0 && salePrice < price;
 }

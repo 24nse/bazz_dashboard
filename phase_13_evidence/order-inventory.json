@@ -1,0 +1,134 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "handler": "Unmodified customer placeOrder",
+  "checks": [
+    "Real COD purchase and Stock In both committed against the browser-created variation",
+    "Concurrent Stock Out used the latest quantity after an actual purchase",
+    "Two concurrent manual adjustments conserved inventory",
+    "Concurrent identical adjustments and replay produced one movement and one delta",
+    "Insufficient manual stock rolled back the entire movement",
+    "Failed checkout, zero-stock combination and missing variation created no order or stock change",
+    "Competing purchases against the scarce variation produced one order and no negative stock",
+    "PlaceOrder and movement replays returned original results without another deduction or increment",
+    "Actual customer order invalidated the old product revision",
+    "Variation totals conserved all deltas and sales; only manual adjustments entered movement history"
+  ],
+  "conservation": [
+    {
+      "scenario": "purchase + stock in",
+      "before": 11,
+      "ordered": 2,
+      "manual": 5,
+      "after": 14
+    },
+    {
+      "scenario": "purchase + stock out",
+      "before": 14,
+      "ordered": 1,
+      "manual": -3,
+      "after": 10
+    },
+    {
+      "scenario": "two concurrent adjustments",
+      "before": 10,
+      "manual": 1,
+      "after": 11
+    },
+    {
+      "scenario": "duplicate adjustment",
+      "before": 11,
+      "manual": 2,
+      "after": 13
+    },
+    {
+      "scenario": "two competing purchases",
+      "before": 3,
+      "ordered": 2,
+      "after": 1
+    }
+  ],
+  "categoryEdges": [
+    {
+      "path": "ProductCategory/0ab40cd38aefc7366d594aa56d2d0615682fb984c1741084f21651bf643c95e5",
+      "productId": "6334de1d-c490-4526-8c87-d5aaf8f00c28",
+      "categoryId": "men_shirts"
+    }
+  ],
+  "productPath": "Products/6334de1d-c490-4526-8c87-d5aaf8f00c28",
+  "before": [
+    {
+      "id": "eed39f03-0a46-45d7-8dcc-932180bb88df",
+      "sku": "BLACK-M",
+      "price": 35.25,
+      "salePrice": 29.5,
+      "attributeValues": {
+        "Color": "Black",
+        "Size": "M"
+      },
+      "stock": 11,
+      "image": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F6334de1d-c490-4526-8c87-d5aaf8f00c28%2Fccc19a87-c840-4df6-9dfe-8c1d9ee89c3b%2Fvariation-0.webp?alt=media&token=c0e4e115-668c-4581-aafb-e20794786da5"
+    },
+    {
+      "id": "f3c78981-1f9e-4e9f-af9c-be9e17de7a24",
+      "sku": "BLACK-L",
+      "price": 31,
+      "salePrice": 0,
+      "attributeValues": {
+        "Color": "Black",
+        "Size": "L"
+      },
+      "stock": 3
+    },
+    {
+      "id": "0bcd27b8-b25a-41bc-909d-7e04c802ee28",
+      "sku": "WHITE-M",
+      "price": 40,
+      "salePrice": 0,
+      "attributeValues": {
+        "Color": "White",
+        "Size": "M"
+      },
+      "stock": 0
+    }
+  ],
+  "after": [
+    {
+      "id": "eed39f03-0a46-45d7-8dcc-932180bb88df",
+      "sku": "BLACK-M",
+      "price": 35.25,
+      "salePrice": 29.5,
+      "attributeValues": {
+        "Color": "Black",
+        "Size": "M"
+      },
+      "stock": 12,
+      "image": "http://127.0.0.1:9199/v0/b/lipsak-97e24.firebasestorage.app/o/ProductMedia%2Fstore_01%2F6334de1d-c490-4526-8c87-d5aaf8f00c28%2Fccc19a87-c840-4df6-9dfe-8c1d9ee89c3b%2Fvariation-0.webp?alt=media&token=c0e4e115-668c-4581-aafb-e20794786da5"
+    },
+    {
+      "id": "f3c78981-1f9e-4e9f-af9c-be9e17de7a24",
+      "sku": "BLACK-L",
+      "price": 31,
+      "salePrice": 0,
+      "attributeValues": {
+        "Color": "Black",
+        "Size": "L"
+      },
+      "stock": 1
+    },
+    {
+      "id": "0bcd27b8-b25a-41bc-909d-7e04c802ee28",
+      "sku": "WHITE-M",
+      "price": 40,
+      "salePrice": 0,
+      "attributeValues": {
+        "Color": "White",
+        "Size": "M"
+      },
+      "stock": 0
+    }
+  ],
+  "computedTotal": 13,
+  "storedGuard": 0,
+  "replayedOrder": "Xp1OZZGNqXRSzioElh0E",
+  "firstReceivedQuantity": 14
+}
