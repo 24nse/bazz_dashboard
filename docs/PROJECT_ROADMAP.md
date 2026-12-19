@@ -4,7 +4,7 @@
 
 ## Dependencies
 
-1. **13.1 · PARTIAL** — Retain the implemented shared inventory, price, checkout and sale corrections. Close the specified test gaps and agree how global search will handle effective price, unavailable products, legacy records and stable pagination. Preserve the customer and Functions work needed to reproduce the result.
+1. **13.1 · PARTIAL** — [Focused verification](PHASE_13_1_VERIFICATION.md) closed the positive-parent and high-volume test gaps. Decide global effective-price ordering, text and scope behavior, unavailable products, mixed legacy coverage and stable pagination before any implementation or migration.
 2. **14 · Proposed, BLOCKED on approval** — [Vendor order integration](../PHASE_14_READINESS_REPORT.md) needs a store-scoped SubOrder projection, field and customer-data allowlist, live membership checks, actor/transition matrix, parent aggregation, concurrency, replay and audit rules. Test revoked access, multiple stores and forged direct IDs. Never disclose unrelated parent items, siblings or cross-store customer data. A movement reference grants no order rights. Keep fulfillment independent of COD collection, cancellation, refunds and stock restoration.
 3. **15 · Proposed** — Replace presentation-only metrics with authorized scoped reads after defining KPI ownership, periods and reconciliation. Distinguish pending COD value from cash actually collected. Scope remaining catalog, marketing and settings independently.
 4. **16 · Proposed** — Approve system acceptance across dashboard publication and media, customer selection and purchase, authorized child visibility, security and inventory reconciliation. Obtain separate staging and device approval.

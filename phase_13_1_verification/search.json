@@ -1,0 +1,230 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    {
+      "case": "499 candidates with 23 matches in the first 500",
+      "documentsPerQuery": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        49
+      ],
+      "observed": {
+        "returned": 23,
+        "error": ""
+      }
+    },
+    {
+      "case": "500 candidates with 23 matches in the first 500",
+      "documentsPerQuery": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        0
+      ],
+      "observed": {
+        "returned": 23,
+        "error": ""
+      }
+    },
+    {
+      "case": "501 candidates with 23 matches in the first 500",
+      "documentsPerQuery": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        1
+      ],
+      "observed": {
+        "returned": 0,
+        "error": "اختر تصنيفًا أو علامة تجارية لتصفية هذا البحث بالسعر."
+      }
+    },
+    {
+      "case": "Category edge finds match 24 outside scan",
+      "documentsPerQuery": [
+        1,
+        1
+      ],
+      "observed": [
+        "p501"
+      ]
+    },
+    {
+      "case": "Brand finds the last eligible offer",
+      "documentsPerQuery": [
+        1
+      ],
+      "observed": [
+        "p501"
+      ]
+    },
+    {
+      "case": "Text alone continues past 500, case insensitive",
+      "documentsPerQuery": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        1
+      ],
+      "observed": [
+        "p501"
+      ]
+    },
+    {
+      "case": "24th at 500 stops probe, tied rows sort by ID, cheaper 501 excluded",
+      "documentsPerQuery": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "observed": {
+        "last": "p500",
+        "loadedMinimum": 90.0,
+        "omitted": "p501"
+      }
+    },
+    {
+      "case": "Dense band returns 24 from first page",
+      "documentsPerQuery": [
+        50
+      ],
+      "observed": 24
+    },
+    {
+      "case": "Large brand fetch before result limit",
+      "documentsPerQuery": [
+        497
+      ],
+      "observed": 24
+    },
+    {
+      "case": "Legacy-only brand fallback and sale price",
+      "documentsPerQuery": [
+        0,
+        1
+      ],
+      "observed": 110.0
+    },
+    {
+      "case": "Mixed brand aliases omit the legacy sibling",
+      "documentsPerQuery": [
+        1
+      ],
+      "observed": [
+        "p001"
+      ]
+    },
+    {
+      "case": "Available offers, invalid sale, stale parent and zero stock",
+      "documentsPerQuery": [
+        8
+      ],
+      "observed": {
+        "p001": {
+          "price": 90.0,
+          "canPurchase": true
+        },
+        "p024": {
+          "price": null,
+          "canPurchase": false
+        },
+        "p026": {
+          "price": 110.0,
+          "canPurchase": true
+        },
+        "p027": {
+          "price": 110.0,
+          "canPurchase": true
+        },
+        "p028": {
+          "price": 40.0,
+          "canPurchase": false
+        },
+        "p029": {
+          "price": null,
+          "canPurchase": false
+        },
+        "p030": {
+          "price": 120.0,
+          "canPurchase": true
+        },
+        "p501": {
+          "price": 82.0,
+          "canPurchase": true
+        }
+      }
+    },
+    {
+      "case": "Only the zero-stock simple item matches the low price band",
+      "documentsPerQuery": [
+        497
+      ],
+      "observed": [
+        "p028"
+      ]
+    },
+    {
+      "case": "Loaded sample sort descending=false",
+      "documentsPerQuery": [],
+      "observed": [
+        "p028",
+        "p501",
+        "p001",
+        "p026",
+        "p027",
+        "p030",
+        "p024",
+        "p029"
+      ]
+    },
+    {
+      "case": "Loaded sample sort descending=true",
+      "documentsPerQuery": [],
+      "observed": [
+        "p030",
+        "p026",
+        "p027",
+        "p001",
+        "p501",
+        "p028",
+        "p024",
+        "p029"
+      ]
+    }
+  ]
+}

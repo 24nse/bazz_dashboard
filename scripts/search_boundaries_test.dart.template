@@ -1,0 +1,429 @@
+// Only the Flutter host transport is replaced. The customer repository builds
+// the queries and Firestore Emulator executes them under the customer rules.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart' show FieldPath;
+import 'package:cloud_firestore_platform_interface/src/pigeon/messages.pigeon.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core_platform_interface/test.dart' as core;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:lipsk/data/repositories/products/product_repository.dart';
+import 'package:lipsk/features/shop/controllers/all_products_controller.dart';
+import 'package:lipsk/features/shop/controllers/search_controller.dart';
+
+const project = 'demo-lipsak-97e24';
+const root = 'projects/$project/databases/(default)/documents';
+final checks = <Map<String, dynamic>>[];
+final reads = <int>[];
+
+class _Local extends HttpOverrides {
+  HttpClient client() =>
+      super.createHttpClient(null)..findProxy = (_) => 'DIRECT';
+}
+
+Future<dynamic> post(String op, Map<String, dynamic> body) async {
+  final client = _Local().client();
+  try {
+    final req = await client.postUrl(
+      Uri.parse('http://127.0.0.1:8080/v1/$root:$op'),
+    );
+    req.followRedirects = false;
+    if (op == 'commit') req.headers.set('Authorization', 'Bearer owner');
+    req.headers.contentType = ContentType.json;
+    req.add(utf8.encode(jsonEncode(body)));
+    final response = await req.close();
+    final result = await utf8.decoder.bind(response).join();
+    if (response.statusCode != 200) throw StateError(result);
+    return jsonDecode(result);
+  } finally {
+    client.close();
+  }
+}
+
+Map<String, dynamic> encode(dynamic v) => switch (v) {
+  String s => {'stringValue': s},
+  int i => {'integerValue': '$i'},
+  bool b => {'booleanValue': b},
+  List l => {
+    'arrayValue': {'values': l.map(encode).toList()},
+  },
+  Map m => {
+    'mapValue': {'fields': m.map((k, v) => MapEntry(k, encode(v)))},
+  },
+  _ => throw FormatException('Unexpected fixture type'),
+};
+
+dynamic decode(dynamic value) {
+  final key = value.keys.single;
+  final v = value[key];
+  return switch (key) {
+    'integerValue' => int.parse(v),
+    'mapValue' => {
+      for (final k in v['fields'].keys) k as String: decode(v['fields'][k]),
+    },
+    'arrayValue' => [for (final item in v['values']) decode(item)],
+    'stringValue' || 'booleanValue' => v,
+    _ => throw FormatException('Unexpected response type $key'),
+  };
+}
+
+// FlutterFire encodes field paths for the native host, which is absent in VM tests.
+class _Codec extends PigeonCodec {
+  const _Codec();
+  @override
+  Object? readValueOfType(int type, ReadBuffer buffer) {
+    if (type != 192) return super.readValueOfType(type, buffer);
+    final n = readSize(buffer);
+    return FieldPath([for (var i = 0; i < n; i++) readValue(buffer) as String]);
+  }
+}
+
+Future<Object?> query(Object? args) async {
+  final message = args as List;
+  final path = message[1] as String;
+  final q = message[3] as InternalQueryParameters;
+  expect(['Products', 'ProductCategory'], contains(path));
+  expect(message[2], isFalse);
+  expect([
+    q.startAt,
+    q.endAt,
+    q.endBefore,
+    q.limitToLast,
+    q.filters,
+  ], everyElement(isNull));
+  final params = <String, dynamic>{
+    'from': [
+      {'collectionId': path},
+    ],
+    if (q.limit != null) 'limit': q.limit,
+  };
+  Map<String, String> ref(Object? id) => {'referenceValue': '$root/$path/$id'};
+  if (q.orderBy?.isNotEmpty == true) {
+    expect(q.orderBy!.single, [FieldPath.documentId, false]);
+    params['orderBy'] = [
+      {
+        'field': {'fieldPath': '__name__'},
+        'direction': 'ASCENDING',
+      },
+    ];
+    if (q.startAfter != null) {
+      params['startAt'] = {
+        'values': [ref(q.startAfter!.single)],
+        'before': false,
+      };
+    }
+  }
+  if (q.where?.isNotEmpty == true) {
+    final clause = q.where!.single!;
+    final byId = clause[0] == FieldPath.documentId;
+    final field = byId
+        ? '__name__'
+        : (clause[0] as FieldPath).components.join('.');
+    expect(clause[1], byId ? 'in' : '==');
+    params['where'] = {
+      'fieldFilter': {
+        'field': {'fieldPath': field},
+        'op': byId ? 'IN' : 'EQUAL',
+        'value': byId
+            ? {
+                'arrayValue': {'values': (clause[2] as List).map(ref).toList()},
+              }
+            : encode(clause[2]),
+      },
+    };
+  }
+  final result = await post('runQuery', {'structuredQuery': params}) as List;
+  final meta = InternalSnapshotMetadata(
+    hasPendingWrites: false,
+    isFromCache: false,
+  );
+  final docs = <InternalDocumentSnapshot>[];
+  for (final row in result) {
+    final doc = row['document'];
+    if (doc == null) continue;
+    final data = <String, Object?>{
+      for (final k in doc['fields'].keys) k as String: decode(doc['fields'][k]),
+    };
+    docs.add(
+      InternalDocumentSnapshot(
+        path: (doc['name'] as String).substring(root.length + 1),
+        data: data,
+        metadata: meta,
+      ),
+    );
+  }
+  reads.add(docs.length);
+  return [
+    InternalQuerySnapshot(documents: docs, documentChanges: [], metadata: meta),
+  ];
+}
+
+String id(int i) => 'p${i.toString().padLeft(3, '0')}';
+Map<String, dynamic> product(int i, {int? price}) {
+  final variant = i == 1 || i == 24 || i == 29;
+  final legacy = i == 26 || i == 27;
+  final data = <String, dynamic>{
+    'title': i == 501 ? 'Last needle' : 'Item $i',
+    'productType': variant || legacy ? 'variable' : 'simple',
+    'price':
+        price ??
+        (i == 28
+            ? 40
+            : i == 30
+            ? 120
+            : i <= 24
+            ? 100
+            : 300),
+    'salePrice': i <= 24
+        ? 90
+        : i == 30
+        ? 130
+        : 0,
+    'stock': i == 28 ? 0 : 3,
+    'isActive': i != 29,
+    'categoryId': i == 501 ? 'tail' : 'main',
+    if (!legacy)
+      'brand': {
+        'id': i == 501
+            ? 'tail'
+            : i == 1
+            ? 'mixed'
+            : 'common',
+      },
+    if (variant)
+      'productVariations': [
+        {'id': 'empty', 'stock': 0, 'price': 5},
+        {
+          'id': 'live',
+          'stock': i == 24 ? 0 : 3,
+          'price': 100,
+          'salePrice': i == 29 ? 45 : 90,
+        },
+      ],
+    if (legacy) ...{
+      'Brand': {'Id': i == 26 ? 'legacy' : 'mixed'},
+      'ProductVariations': [
+        {'Id': 'old', 'Stock': 3, 'Price': 130, 'SalePrice': 110},
+      ],
+    },
+  };
+  return update('Products/${id(i)}', data);
+}
+
+Map<String, dynamic> update(String path, Map<String, dynamic> data) => {
+  'update': {
+    'name': '$root/$path',
+    'fields': data.map((k, v) => MapEntry(k, encode(v))),
+  },
+};
+
+void record(String name, Object? result) {
+  checks.add({
+    'case': name,
+    'documentsPerQuery': [...reads],
+    'observed': result,
+  });
+  print('PASS $name · $reads');
+  reads.clear();
+}
+
+void main() {
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = BasicMessageChannel<Object?>(
+    'dev.flutter.pigeon.cloud_firestore_platform_interface.FirebaseFirestoreHostApi.queryGet',
+    _Codec(),
+  );
+  test('Search boundaries on a growing isolated catalog', () async {
+    core.setupFirebaseCoreMocks();
+    await Firebase.initializeApp();
+    binding.defaultBinaryMessenger.setMockDecodedMessageHandler(channel, query);
+    final repository = Get.put(ProductRepository());
+    final search = ShopSearchController();
+    final sorting = AllProductsController();
+    addTearDown(() {
+      search.onClose();
+      binding.defaultBinaryMessenger.setMockDecodedMessageHandler(
+        channel,
+        null,
+      );
+      Get.reset();
+    });
+    // Run only on a fresh emulator. No existing product may be replaced.
+    expect(await repository.getAllProducts(limit: 1), isEmpty);
+    reads.clear();
+    await post('commit', {
+      'writes': [for (var i = 1; i <= 499; i++) product(i)],
+    });
+    search.priceRange.value = const RangeValues(50, 100);
+    final first23 = [for (var i = 1; i <= 23; i++) id(i)];
+    final pages = List.filled(10, 50);
+    List<String> ids() => search.searchResults.map((p) => p.id).toList();
+    for (final n in [499, 500, 501]) {
+      if (n > 499)
+        await post('commit', {
+          'writes': [product(n, price: n == 501 ? 82 : 300)],
+        });
+      await search.performSearch();
+      expect(search.isLoading.value, isFalse);
+      expect(
+        search.hasError.value,
+        n == 501,
+        reason: search.errorMessage.value,
+      );
+      if (n == 501) {
+        expect(ids(), isEmpty);
+        expect(
+          search.errorMessage.value,
+          'اختر تصنيفًا أو علامة تجارية لتصفية هذا البحث بالسعر.',
+        );
+        expect(reads, [...pages, 1]);
+      } else {
+        expect(ids(), first23);
+        expect(reads, n == 499 ? [...pages.take(9), 49] : [...pages, 0]);
+      }
+      record('$n candidates with 23 matches in the first 500', {
+        'returned': ids().length,
+        'error': search.errorMessage.value,
+      });
+    }
+
+    await post('commit', {
+      'writes': [
+        update('ProductCategory/tail', {
+          'categoryId': 'tail',
+          'productId': id(501),
+        }),
+      ],
+    });
+    search.selectedCategoryId.value = 'tail';
+    await search.performSearch();
+    expect(search.hasError.value, isFalse);
+    expect(ids(), [id(501)]);
+    expect(reads, [1, 1]);
+    record('Category edge finds match 24 outside scan', ids());
+    search.selectedCategoryId.value = '';
+    search.selectedBrandId.value = 'tail';
+    await search.performSearch();
+    expect(ids(), [id(501)]);
+    expect(reads, [1]);
+    record('Brand finds the last eligible offer', ids());
+    search.selectedBrandId.value = '';
+    search.priceRange.value = const RangeValues(0, 1000);
+    search.searchQuery.value = 'EeDl';
+    await search.performSearch();
+    expect(ids(), [id(501)]);
+    expect(reads, [...pages, 1]);
+    record('Text alone continues past 500, case insensitive', ids());
+
+    // Move the 24th matching offer to position 500 while keeping the cheaper 501st.
+    await post('commit', {
+      'writes': [product(500, price: 90)],
+    });
+    search.searchQuery.value = '';
+    search.priceRange.value = const RangeValues(50, 100);
+    await search.performSearch();
+    expect(ids(), [...first23, id(500)]);
+    expect(reads, pages);
+    expect(search.searchResults.every((p) => p.catalogPrice == 90), isTrue);
+    sorting.assignProducts(search.searchResults.reversed.toList());
+    sorting.sortProducts('Lower Price');
+    expect(sorting.products.map((p) => p.id), ids());
+    record(
+      '24th at 500 stops probe, tied rows sort by ID, cheaper 501 excluded',
+      {
+        'last': ids().last,
+        'loadedMinimum': sorting.products.first.catalogPrice,
+        'omitted': id(501),
+      },
+    );
+    search.priceRange.value = const RangeValues(50, 400);
+    await search.performSearch();
+    expect(ids(), [...first23, id(25)]);
+    expect(reads, [50]);
+    record('Dense band returns 24 from first page', ids().length);
+
+    final scope = await repository.searchProducts(
+      brandId: 'common',
+      minPrice: 50,
+      maxPrice: 400,
+      limit: 24,
+    );
+    expect(scope.length, 24);
+    expect(reads.single, 497);
+    record('Large brand fetch before result limit', scope.length);
+    final legacy = await repository.searchProducts(
+      brandId: 'legacy',
+      minPrice: 110,
+      maxPrice: 110,
+    );
+    expect(legacy.single.id, id(26));
+    expect(legacy.single.catalogPrice, 110);
+    expect(reads, [0, 1]);
+    record(
+      'Legacy-only brand fallback and sale price',
+      legacy.single.catalogPrice,
+    );
+    final mixed = await repository.searchProducts(brandId: 'mixed');
+    expect(mixed.map((p) => p.id), [id(1)]);
+    expect(reads, [1]);
+    record(
+      'Mixed brand aliases omit the legacy sibling',
+      mixed.map((p) => p.id).toList(),
+    );
+
+    final sample = await repository.getProductsByIds([
+      for (final i in [1, 24, 26, 27, 28, 29, 30, 501]) id(i),
+    ]);
+    final byId = {for (final p in sample) p.id: p};
+    expect(byId[id(1)]!.catalogPrice, 90);
+    expect(byId[id(1)]!.matchesCatalogPrice(1, 5), isFalse);
+    expect(byId[id(24)]!.catalogPrice, isNull);
+    expect(byId[id(24)]!.matchesCatalogPrice(0, 400), isFalse);
+    expect(byId[id(27)]!.brand.id, 'mixed');
+    expect(byId[id(28)]!.catalogPrice, 40);
+    expect(byId[id(28)]!.canPurchase, isFalse);
+    expect(byId[id(29)]!.isAvailable, isFalse);
+    expect(byId[id(29)]!.catalogPrice, isNull);
+    expect(byId[id(29)]!.matchesCatalogPrice(0, 50), isFalse);
+    expect(byId[id(30)]!.catalogPrice, 120);
+    expect(byId[id(501)]!.catalogPrice, 82);
+    record('Available offers, invalid sale, stale parent and zero stock', {
+      for (final p in sample)
+        p.id: {'price': p.catalogPrice, 'canPurchase': p.canPurchase},
+    });
+    final unavailable = await repository.searchProducts(
+      brandId: 'common',
+      minPrice: 0,
+      maxPrice: 50,
+    );
+    expect(unavailable.map((p) => p.id), [id(28)]);
+    expect(unavailable.every((p) => !p.canPurchase), isTrue);
+    record(
+      'Only the zero-stock simple item matches the low price band',
+      unavailable.map((p) => p.id).toList(),
+    );
+
+    sorting.assignProducts(sample);
+    for (final descending in [false, true]) {
+      sorting.sortProducts(descending ? 'Higher Price' : 'Lower Price');
+      final expected = descending
+          ? [30, 26, 27, 1, 501, 28, 24, 29]
+          : [28, 501, 1, 26, 27, 30, 24, 29];
+      expect(sorting.products.map((p) => p.id), expected.map(id));
+      record(
+        'Loaded sample sort descending=$descending',
+        sorting.products.map((p) => p.id).toList(),
+      );
+    }
+    File('search.json').writeAsStringSync(
+      const JsonEncoder.withIndent(
+            '  ',
+          ).convert({'projectId': project, 'checks': checks}) +
+          '\n',
+    );
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
