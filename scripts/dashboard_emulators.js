@@ -8,7 +8,9 @@ if (!process.argv[2]) throw Error('Supply the customer checkout');
 const customer = path.resolve(process.argv[2]);
 const root = path.resolve('build/phase12_2/emulators');
 const source = path.join(root, 'functions');
-const testOrders = process.argv.includes('--with-orders');
+const stageOrders = process.argv.includes('--stage-orders');
+const testOrders = !stageOrders && process.argv.includes('--with-orders');
+const includeOrders = stageOrders || testOrders;
 fs.mkdirSync(source, {recursive: true});
 for (const name of ['firestore.rules', 'storage.rules']) {
   fs.copyFileSync(path.join(customer, name), path.join(root, name));
@@ -26,8 +28,8 @@ if (!fs.existsSync(modules)) fs.symlinkSync(installed, modules, 'junction');
 if (fs.realpathSync(modules) !== fs.realpathSync(installed)) throw Error('Unexpected dependency directory');
 const {dependencies} = JSON.parse(fs.readFileSync(path.join(customer, 'functions/package.json')));
 fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolated-dashboard',
-  private:true, main:testOrders?'orders-and-dashboard.js':'dashboard.js', engines:{node:'20'}, dependencies}));
-for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js']) {
+  private:true, main:includeOrders?'orders-and-dashboard.js':'dashboard.js', engines:{node:'20'}, dependencies}));
+for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js', 'orders.js']) {
   fs.copyFileSync(path.join('emulator', file), path.join(source, file));
 }
 {
@@ -37,9 +39,12 @@ for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_
   const built = spawnSync(process.execPath,[compiler,'--project',tsconfig,'--outDir',path.join(source,'customer-order')],
     {stdio:'inherit'});
   if (built.status !== 0) throw Error('Customer Functions build failed');
-  if (testOrders) fs.writeFileSync(path.join(source,'orders-and-dashboard.js'),
+  if (includeOrders) fs.writeFileSync(path.join(source,'orders-and-dashboard.js'),
     "module.exports={...require('./dashboard'),...require('./customer-order/index')};\n");
 }
+// One private key per disposable suite, shared by the local Functions workers.
+fs.writeFileSync(path.join(source,'.env'),
+  'ORDER_REFERENCE_KEY=' + require('node:crypto').randomBytes(32).toString('hex') + '\n');
 fs.writeFileSync(path.join(source,'.env.local'),
   'ORDER_PLACEMENT_ENABLED=' + testOrders + '\nDELIVERY_PRICING_CONFIGURED=' + testOrders + '\n');
 const local = port => ({host:'127.0.0.1', port});
@@ -48,6 +53,7 @@ fs.writeFileSync(path.join(root,'firebase.json'), JSON.stringify({
   emulators:{auth:local(9099), firestore:local(8080), storage:local(9199), functions:local(5001),
     ui:{enabled:false}, singleProjectMode:true}
 }, null, 2));
+if (stageOrders) process.exit(0);
 const env = {...process.env, JAVA_TOOL_OPTIONS:'-Duser.language=en -Duser.country=US',
   FIREBASE_CLI_DISABLE_USAGE:'true', CI:'true'};
 delete env.GOOGLE_APPLICATION_CREDENTIALS;

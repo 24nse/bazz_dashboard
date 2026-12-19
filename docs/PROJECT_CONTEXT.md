@@ -19,7 +19,7 @@ Start with [current state](CURRENT_PHASE.md) and [engineering rules](ENGINEERING
 - `Users/{uid}` contains customer profile data. Under it use `Addresses/{id}`, `Favorites/{productId}`, `Cart/current`, `Notifications/{id}`, `Orders/{parentId}` for the customer copy and `OrderRequests/{requestId}` for checkout idempotency.
 - `Stores/{storeId}`, `Products/{productId}`, `Categories/{id}`, `ProductCategory/{id}`, `Brands/{id}`, `BrandCategory/{id}`. Attributes and variations stay nested in products.
 - `Banners/{id}`, `Coupons/{id}`, `AppSettings/global`, `Products/{productId}/Reviews/{reviewId}` and `Invoices/{id}` retain their individual contracts.
-- `Orders/{parentId}/SubOrders/{subId}` keeps each store's child under its parent.
+- `Orders/{parentId}/SubOrders/{subId}` keeps each store's child under its parent. Its optional preparation stage and protected `StatusHistory/{requestId}` events follow the [Phase 14 contract](../ORDER_STATUS_AND_AGGREGATION_CONTRACT.md). Role-specific listing, details and transitions reuse [dashboardOperator](../emulator/dashboard.js) and [the order handler](../emulator/orders.js). The owner-facing reference is scoped to one store and the current isolated suite.
 - `StoreMemberships/{uid}/Stores/{storeId}` and `Products/{productId}/InventoryMovements/{movementId}` are protected. Public storefront reads confer no management permission.
 
 ## Environment boundaries

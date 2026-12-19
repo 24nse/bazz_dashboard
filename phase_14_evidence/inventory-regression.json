@@ -1,0 +1,489 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    "Simple checkout uses authoritative stock and its valid sale price",
+    "Simple checkout rejects unexpected variation ID",
+    "Variable checkout requires a variation ID",
+    "Unknown variation ID is rejected",
+    "Out-of-stock variation is rejected",
+    "Wrong attributes are rejected for a valid variation ID",
+    "Client price cannot override the authorized price",
+    "Variable checkout charges the selected variation sale price",
+    "Order wrote the full aggregate and same-row price projection",
+    "Atomic sale movement links both orders and carries no customer identity",
+    "Stock In updates the aggregate and projection",
+    "Stock Out updates the aggregate and projection",
+    "Mixed variations and repeated lines update once per inventory identity",
+    "Concurrent stock-in and customer sale conserve inventory",
+    "Concurrent stock-out and customer sale conserve inventory",
+    "Concurrent purchases cannot oversell",
+    "Order replay cannot deduct stock twice",
+    "Order replay creates no new sale movements",
+    "Failed order leaves stock, movements and parent orders unchanged",
+    "Failed stock adjustment rolls back both writes",
+    "Exhausting the cheapest variation advances the projection",
+    "A customer sale invalidates a stale product edit",
+    "Restocking promotes the cheaper offer and rejects duplicate deltas or conflicting request reuse",
+    "All unavailable variations commit the stock and price non-offer",
+    "Parent Order and store-specific Split Orders remain intact",
+    "Parent and split COD payment remain pending",
+    "Sale movements and adjustments remain store-scoped",
+    "Customer, owner and browser administrator cannot directly create a sale movement",
+    "Malformed stored variation stock fails closed without a movement",
+    "Inventory adjustment rejects malformed legacy quantities without rewriting them"
+  ],
+  "conservation": [
+    {
+      "type": "stock-in",
+      "before": 6,
+      "ordered": 2,
+      "delta": 5,
+      "after": 9
+    },
+    {
+      "type": "stock-out",
+      "before": 9,
+      "ordered": 2,
+      "delta": -2,
+      "after": 5
+    }
+  ],
+  "documents": {
+    "before": {
+      "title": "Isolated Phase 13.1 transaction fixture",
+      "thumbnail": "http://127.0.0.1:19442/fixtures/products/product_men_shirt_white.jpg",
+      "storeId": "store_01",
+      "isActive": true,
+      "productType": "variable",
+      "productVariations": [
+        {
+          "id": "black-m",
+          "sku": "BLACK-M",
+          "price": 100,
+          "salePrice": 90,
+          "stock": 10,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "black-l",
+          "sku": "BLACK-L",
+          "price": 120,
+          "salePrice": 100,
+          "stock": 5,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "L"
+          }
+        },
+        {
+          "id": "white-m",
+          "sku": "WHITE-M",
+          "price": 130,
+          "salePrice": 0,
+          "stock": 8,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "white-l",
+          "sku": "WHITE-L",
+          "price": 80,
+          "salePrice": 0,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "L"
+          }
+        }
+      ],
+      "price": 0,
+      "salePrice": 0,
+      "stock": 0
+    },
+    "afterFirstOrder": {
+      "title": "Isolated Phase 13.1 transaction fixture",
+      "thumbnail": "http://127.0.0.1:19442/fixtures/products/product_men_shirt_white.jpg",
+      "storeId": "store_01",
+      "isActive": true,
+      "productType": "variable",
+      "productVariations": [
+        {
+          "id": "black-m",
+          "sku": "BLACK-M",
+          "price": 100,
+          "salePrice": 90,
+          "stock": 8,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "black-l",
+          "sku": "BLACK-L",
+          "price": 120,
+          "salePrice": 100,
+          "stock": 5,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "L"
+          }
+        },
+        {
+          "id": "white-m",
+          "sku": "WHITE-M",
+          "price": 130,
+          "salePrice": 0,
+          "stock": 8,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "white-l",
+          "sku": "WHITE-L",
+          "price": 80,
+          "salePrice": 0,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "L"
+          }
+        }
+      ],
+      "salePrice": 90,
+      "price": 100,
+      "stock": 21
+    },
+    "final": {
+      "title": "Isolated Phase 13.1 transaction fixture",
+      "thumbnail": "http://127.0.0.1:19442/fixtures/products/product_men_shirt_white.jpg",
+      "storeId": "store_01",
+      "isActive": true,
+      "productType": "variable",
+      "salePrice": 0,
+      "productVariations": [
+        {
+          "id": "black-m",
+          "sku": "BLACK-M",
+          "price": 100,
+          "salePrice": 90,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "black-l",
+          "sku": "BLACK-L",
+          "price": 120,
+          "salePrice": 100,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "Black",
+            "Size": "L"
+          }
+        },
+        {
+          "id": "white-m",
+          "sku": "WHITE-M",
+          "price": 130,
+          "salePrice": 0,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "M"
+          }
+        },
+        {
+          "id": "white-l",
+          "sku": "WHITE-L",
+          "price": 80,
+          "salePrice": 0,
+          "stock": 0,
+          "attributeValues": {
+            "Color": "White",
+            "Size": "L"
+          }
+        }
+      ],
+      "price": 0,
+      "stock": 0
+    }
+  },
+  "productPath": "Products/CsfSkKZsedTTbUW8sCIj",
+  "movements": [
+    {
+      "id": "manual-07e79da2-54c6-4f44-83b3-3183fd993ba4",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "stock-in",
+      "delta": 2,
+      "previous": 8,
+      "resulting": 10,
+      "reason": "Isolated Phase 13.1 count",
+      "operatorUid": "owner-a",
+      "payloadHash": "0f5a4292ccefd3c216c7cf260f70bd590c8ed4c48f13a78ec0a85eeae88efa88",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 588000000
+      }
+    },
+    {
+      "id": "manual-3b21bfdf-933f-49f7-9a36-a85977c69cee",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "stock-out",
+      "delta": -2,
+      "previous": 7,
+      "resulting": 5,
+      "reason": "Isolated Phase 13.1 count",
+      "operatorUid": "owner-a",
+      "payloadHash": "5f7cb85196b771e425638aa6cf82c911febf9acdb7b262891bdad785dfd6feb3",
+      "createdAt": {
+        "_seconds": 1797677482,
+        "_nanoseconds": 549000000
+      }
+    },
+    {
+      "id": "manual-4265f773-6d69-4e10-9f7e-630a4b9b4b30",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "stock-in",
+      "delta": 5,
+      "previous": 4,
+      "resulting": 9,
+      "reason": "Isolated Phase 13.1 count",
+      "operatorUid": "owner-a",
+      "payloadHash": "2f70500e240b821b18215d4d020c954495b5d2eb022234d20806824f25d1ad1a",
+      "createdAt": {
+        "_seconds": 1797677478,
+        "_nanoseconds": 939000000
+      }
+    },
+    {
+      "id": "manual-805f1cb2-030d-42a9-a45f-afadd0a8bb5f",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "stock-out",
+      "delta": -1,
+      "previous": 10,
+      "resulting": 9,
+      "reason": "Isolated Phase 13.1 count",
+      "operatorUid": "owner-a",
+      "payloadHash": "146ae11b0b3d4cc6c906062affc467a23c40212ec6c27e8abd2594f385c71761",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 687000000
+      }
+    },
+    {
+      "id": "manual-dc85d803-5224-4215-8a18-05d63705280a",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "white-l",
+      "type": "stock-in",
+      "delta": 2,
+      "previous": 0,
+      "resulting": 2,
+      "reason": "Isolated Phase 13.1 count",
+      "operatorUid": "owner-a",
+      "payloadHash": "9e0475df37a77f5bacc8b774be8c8ef36768ab93c4d5169e19d1bf848b3c3a77",
+      "createdAt": {
+        "_seconds": 1797677487,
+        "_nanoseconds": 37000000
+      }
+    },
+    {
+      "id": "sale-11cc95ef19fc7c82a3d42de7e66cc2ef690d1e755496f5fc63e7cf6224e70381",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -2,
+      "previous": 9,
+      "resulting": 7,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "2y9KEEmFdaZt6tsCaWum",
+      "subOrderId": "2y9KEEmFdaZt6tsCaWum_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677479,
+        "_nanoseconds": 63000000
+      }
+    },
+    {
+      "id": "sale-2993f805ffc0a478ccc003a5cadc8b7c2feaf0071f9577bd925a1afc8ffeb082",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-l",
+      "type": "sale",
+      "delta": -3,
+      "previous": 4,
+      "resulting": 1,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "pmxtNbquTgkv2gsOnLct",
+      "subOrderId": "pmxtNbquTgkv2gsOnLct_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677482,
+        "_nanoseconds": 689000000
+      }
+    },
+    {
+      "id": "sale-2b3fbd10017e48ea6d0d2ef6a395b22eb57ec020ed1b437013799e7a6d93a994",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -2,
+      "previous": 10,
+      "resulting": 8,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "OPiGFSob6vCO2RR3IMih",
+      "subOrderId": "OPiGFSob6vCO2RR3IMih_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 422000000
+      }
+    },
+    {
+      "id": "sale-2c3be11d92a91c77579b86b997f1da1bd35ad811395be0145e37632a5ed5acd6",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -5,
+      "previous": 5,
+      "resulting": 0,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "l50zeQu3S5ocguXOO1YO",
+      "subOrderId": "l50zeQu3S5ocguXOO1YO_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677486,
+        "_nanoseconds": 834000000
+      }
+    },
+    {
+      "id": "sale-37cc335d1083253c94a3979356ee8bed4e49bebd2990691f54cd4bfd5393729e",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-l",
+      "type": "sale",
+      "delta": -1,
+      "previous": 5,
+      "resulting": 4,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "BBxltEQhkWBA73f0RI9A",
+      "subOrderId": "BBxltEQhkWBA73f0RI9A_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 780000000
+      }
+    },
+    {
+      "id": "sale-47c46866f82cbced7346c5b8362e361a7b4676af99f25d975b6cebad7547c0c2",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "white-m",
+      "type": "sale",
+      "delta": -8,
+      "previous": 8,
+      "resulting": 0,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "AyMpln4SzqZ4lHdvn3FH",
+      "subOrderId": "AyMpln4SzqZ4lHdvn3FH_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677490,
+        "_nanoseconds": 76000000
+      }
+    },
+    {
+      "id": "sale-491a1f9afb63231f51cb2d98b29dd44842bf677b7bc3e5069c3483218beaae63",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -3,
+      "previous": 9,
+      "resulting": 6,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "BBxltEQhkWBA73f0RI9A",
+      "subOrderId": "BBxltEQhkWBA73f0RI9A_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 780000000
+      }
+    },
+    {
+      "id": "sale-972148f1b2b1d2b5df68e72f7f0034833d9f266ca9caa98f8926f60eb9983141",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-m",
+      "type": "sale",
+      "delta": -2,
+      "previous": 6,
+      "resulting": 4,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "SOP2H345FdtIgxrYsZCK",
+      "subOrderId": "SOP2H345FdtIgxrYsZCK_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677475,
+        "_nanoseconds": 965000000
+      }
+    },
+    {
+      "id": "sale-b2affa5fd907ff59d16903c324da3ed3d2500247bb13b1b23278f40d8b38c5bb",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "white-l",
+      "type": "sale",
+      "delta": -2,
+      "previous": 2,
+      "resulting": 0,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "AyMpln4SzqZ4lHdvn3FH",
+      "subOrderId": "AyMpln4SzqZ4lHdvn3FH_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677490,
+        "_nanoseconds": 76000000
+      }
+    },
+    {
+      "id": "sale-ee43e81eabe7bc28c305eff95e3cbb04bf482b1f6358d987291ae8cff01a5fc4",
+      "productId": "CsfSkKZsedTTbUW8sCIj",
+      "storeId": "store_01",
+      "variationId": "black-l",
+      "type": "sale",
+      "delta": -1,
+      "previous": 1,
+      "resulting": 0,
+      "reason": "Customer sale",
+      "source": "placeOrder",
+      "parentOrderId": "AyMpln4SzqZ4lHdvn3FH",
+      "subOrderId": "AyMpln4SzqZ4lHdvn3FH_585b7ce4f1d3",
+      "createdAt": {
+        "_seconds": 1797677490,
+        "_nanoseconds": 76000000
+      }
+    }
+  ]
+}

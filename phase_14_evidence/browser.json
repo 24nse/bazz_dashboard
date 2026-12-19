@@ -1,0 +1,419 @@
+{
+  "bundleSha256": "7c6a6d92556da49fb511a0ef18524951f4b6e9cb3ccf20d996bc25fbdaf204a8",
+  "time": "2026-12-19T11:08:56.139Z",
+  "checks": [
+    "Admin pagination, empty status filter, exact search and both splits",
+    "Refresh, history navigation, platform store filter and protected links",
+    "Scoped owner detail, private fields absent, three RTL widths",
+    "Double activation made one real write, persisted through direct refresh",
+    "Stale editor refreshed, permitted preparation ended with no vendor shipment action",
+    "Sale history shows the exact matching vendor reference without the parent or raw split ID",
+    "Wrong-store direct link denied and second owner independently prepared the selected split",
+    "Loading state and delayed first-store response isolated on switch",
+    "Admin-only shipment and delivery updated both real splits, parent and pending COD copy",
+    "Customer denied management route"
+  ],
+  "authChecks": [],
+  "operations": [
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "inventory",
+      "scope": "store_01",
+      "id": "simple-01",
+      "action": "read"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_01"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.list",
+      "scope": "store_02"
+    },
+    {
+      "operation": "session"
+    },
+    {
+      "operation": "products",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_01"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "orders.transition",
+      "scope": "store_02"
+    },
+    {
+      "operation": "orders.detail",
+      "scope": "platform"
+    },
+    {
+      "operation": "session"
+    }
+  ],
+  "widths": [
+    {
+      "view": "admin-list",
+      "width": 1440,
+      "rtl": "rtl",
+      "viewport": 1152,
+      "content": 1152,
+      "document": 1440
+    },
+    {
+      "view": "admin-details",
+      "width": 1024,
+      "rtl": "rtl",
+      "viewport": 736,
+      "content": 736,
+      "document": 1024
+    },
+    {
+      "view": "owner-details",
+      "width": 900,
+      "rtl": "rtl",
+      "viewport": 612,
+      "content": 612,
+      "document": 900
+    },
+    {
+      "view": "owner-details",
+      "width": 1024,
+      "rtl": "rtl",
+      "viewport": 736,
+      "content": 736,
+      "document": 1024
+    },
+    {
+      "view": "owner-details",
+      "width": 1440,
+      "rtl": "rtl",
+      "viewport": 1152,
+      "content": 1152,
+      "document": 1440
+    }
+  ],
+  "exceptions": [],
+  "console": [
+    "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation"
+  ],
+  "blocked": [],
+  "chrome": "Chrome/159.0.8154.58",
+  "dialogs": [
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    },
+    {
+      "type": "confirm",
+      "accept": true,
+      "expected": true
+    }
+  ]
+}

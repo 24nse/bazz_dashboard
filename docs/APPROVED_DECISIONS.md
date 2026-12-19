@@ -6,7 +6,7 @@ Reconciled on 19 December 2026. These decisions record design intent and boundar
 
 - Preserve Flutter/GetX, the existing screens and RTL design. Share canonical Firebase data across separate projects so the same catalog feeds browsing, cart and checkout.
 - Keep distinct cart lines by product and selected variation across stores. One trusted checkout creates a Parent Order, one child per participating store, the customer copy and an idempotency record. The server resolves ownership, prices and inventory. Retain session isolation and replay protection.
-- COD only, pending and unpaid at creation. Fulfillment cannot signal collection. Delivery pricing and fulfillment remain undecided. An unset delivery gate does not authorize free delivery. Defer online payment, collection authority, commission, settlements, payouts, coupon redemption, cancellation, returns, refunds, restoration and review policy. Keep checkout gated.
+- COD only, pending and unpaid at creation. Fulfillment cannot signal collection. Delivery pricing, courier assignment and collection remain undecided. An unset delivery gate does not authorize free delivery. Defer online payment, collection authority, commission, settlements, payouts, coupon redemption, cancellation, returns, refunds, restoration and review policy. Keep checkout gated.
 
 ## Dashboard foundations and authorization · 11 to 12.2
 
@@ -37,4 +37,8 @@ Reconciled on 19 December 2026. These decisions record design intent and boundar
 
 ## Verification boundary · 13.1 follow-up
 
-The owner authorized [targeted tests and a recommendation](PHASE_13_1_VERIFICATION.md) only. The proposed price field, query semantics, legacy repair, indexes and changes to product logic require a separate decision. Phase 14 remains proposed.
+The owner authorized [targeted tests and a recommendation](PHASE_13_1_VERIFICATION.md) only. The proposed price field, query semantics, legacy repair, indexes and changes to product logic require a separate decision. At that stage Phase 14 was still proposed.
+
+## Store fulfillment · 14
+
+The owner explicitly approved the bounded [fulfillment contract](../ORDER_STATUS_AND_AGGREGATION_CONTRACT.md) and [privacy boundary](../ORDER_AUTHORIZATION_AND_PRIVACY_REPORT.md). Reuse dashboardOperator with active scoped membership, an opaque per-store reference and minimal owner responses including movement history. Administrators can inspect platform orders. Owners may accept, prepare and mark their own split ready. Only the administrator can confirm physical shipment and delivery. Parent and customer statuses advance conservatively. The split event is also the replay receipt. Fulfillment cannot collect payment or change money, inventory or checkout receipts. Flutter keeps existing status values and reads the trusted unit price with legacy fallback.

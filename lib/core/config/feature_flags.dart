@@ -20,13 +20,12 @@ class FeatureFlagsConfig {
   const FeatureFlagsConfig(this._flags);
 
   /// Default MVP flags configuration:
-  /// Only [dashboard] and [productsInventory] are enabled.
-  /// All other sections are temporarily hidden for data entry.
+  /// Operational screens also enforce server authorization.
   factory FeatureFlagsConfig.mvp() {
     return const FeatureFlagsConfig({
       AppFeature.dashboard: true,
       AppFeature.productsInventory: true,
-      AppFeature.ordersShipments: false,
+      AppFeature.ordersShipments: true,
       AppFeature.categories: false,
       AppFeature.customers: false,
       AppFeature.marketing: false,

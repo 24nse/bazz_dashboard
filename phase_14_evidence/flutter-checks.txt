@@ -1,0 +1,13 @@
+Formatted test/features/shop/screens/order_fulfillment_test.dart
+Formatted 1 file (1 changed) in 0.02 seconds.
+Analyzing order_model.dart, order.dart, order_details.dart, order_fulfillment_test.dart...
+No issues found!
+00:00 +0: loading C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_fulfillment_test.dart
+00:00 +0: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_fulfillment_test.dart: Trusted unitPrice takes precedence, legacy price remains readable
+00:00 +1: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_fulfillment_test.dart: Details refresh follows the parent and leaves COD pending
+00:00 +2: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_fulfillment_test.dart: Details refresh follows the parent and leaves COD pending
+00:00 +3: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_fulfillment_test.dart: Details refresh follows the parent and leaves COD pending
+00:01 +4: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_success_test.dart: OrderSuccessScreen renders the confirmed COD order data
+00:01 +5: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_success_test.dart: OrderSuccessScreen renders the confirmed COD order data
+00:02 +6: C:/Users/TYC/Documents/Codex/2026-08-21/antigravity-2/lipsk/test/features/shop/screens/order_success_test.dart: (tearDownAll)
+00:02 +6: All tests passed!

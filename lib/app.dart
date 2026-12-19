@@ -11,6 +11,7 @@ import 'pages/add_product_page.dart';
 import 'pages/dashboard_page.dart';
 import 'pages/catalog_page.dart';
 import 'pages/products_page.dart';
+import 'pages/orders_page.dart';
 
 class App extends StatelessComponent {
   const App({super.key});
@@ -47,6 +48,14 @@ class _SessionGate extends StatelessComponent {
                 a(href: './', [Component.text('الصفحة غير موجودة · العودة للرئيسية')]),
               ]),
               routes: [
+                Route(
+                  path: '/orders',
+                  title: 'الطلبات والشحنات | متجر نبض',
+                  builder: (context, state) {
+                    final ref = state.queryParams['id'];
+                    return OrdersPage(key: ValueKey(ref), reference: ref);
+                  },
+                ),
                 for (final catalog in CatalogModule.values)
                   Route(
                     path: '/${catalog.route}',

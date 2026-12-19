@@ -61,8 +61,9 @@ class _InventoryPanelState extends State<InventoryPanel> {
       });
       return;
     }
-    if (pending == null && !web.window.confirm('هل تريد تأكيد تعديل المخزون؟'))
+    if (pending == null && !web.window.confirm('هل تريد تأكيد تعديل المخزون؟')) {
       return;
+    }
     final id = component.productId;
     pending ??= {
       'variationId': variationId,
@@ -310,7 +311,7 @@ class _InventoryPanelState extends State<InventoryPanel> {
                             key == 'reason' && row['type'] == 'opening'
                                 ? 'من النشر'
                                 : key == 'reason' && row['type'] == 'sale'
-                                ? '${row['subOrderId'] ?? "بيع للعميل"}'
+                                ? '${row['orderRef'] ?? row['subOrderId'] ?? "بيع للعميل"}'
                                 : '${row[key]}',
                           ),
                         ]),

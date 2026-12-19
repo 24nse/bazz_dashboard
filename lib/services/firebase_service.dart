@@ -105,6 +105,14 @@ class FirebaseService {
     return () => cancel.callAsFunction();
   }
 
+  static Future<Map<String, dynamic>> orderRequest(
+    String action, String? storeId, Map<String, Object?> parameters,
+  ) async => await _request({
+    ...parameters,
+    'operation': 'orders.$action',
+    if (storeId != null) 'storeId': storeId else 'allStores': true,
+  }) as Map<String, dynamic>;
+
   static Future<Map<String, dynamic>> inventoryRequest(
     String action,
     String id, {

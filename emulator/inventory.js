@@ -1,6 +1,7 @@
 'use strict';
 
 const {createHash} = require('node:crypto');
+const {storeReference} = require('./orders');
 const {FieldValue} = require('firebase-admin/firestore');
 const {first, rowsOf, variationId, quantityOf, totalStock,
   isVariable} = require('./variations');
@@ -55,9 +56,15 @@ async function inventory(db, actor, data, {fail, deny, docId, fields, valid}) {
         total:Number.isSafeInteger(total) ? total : null,
         variations:rows.map(row=>({id:variationId(row), sku:first(row,['sku','SKU','Sku']) ?? '',
           stock:Number.isSafeInteger(quantityOf(row)) ? quantityOf(row) : null})),
-        movements:snapshot.docs.map(d=>{
-          const {payloadHash, createdAt, ...display}=d.data();
-          return {...display,id:d.id,createdAt:createdAt.toDate().toISOString()};
+        movements:snapshot.docs.filter(d=>d.get('storeId')===owner).map(d=>{
+          const {createdAt, variationId, type, delta, previous, resulting, reason, parentOrderId, subOrderId}=d.data();
+          const display = {id:d.id, productId:ref.id, storeId:owner, variationId, type, delta, previous,
+            resulting, reason, createdAt:createdAt.toDate().toISOString()};
+          if (type==='sale' && parentOrderId) {
+            if (actor.admin) Object.assign(display,{parentOrderId, subOrderId});
+            else display.orderRef = storeReference(owner,parentOrderId);
+          }
+          return display;
         })};
     }, {readOnly:true});
   }

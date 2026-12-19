@@ -85,15 +85,11 @@ class Sidebar extends StatelessComponent {
             isSubItem: true,
           ),
 
-          // Item: Orders & Shipments (Hidden in MVP)
-          const SideMenuItem(
+          SideMenuItem(
             feature: AppFeature.ordersShipments,
             title: 'الطلبات والشحنات',
             icon: 'local_shipping',
-            href: '#',
-            badgeText: '12 جديد',
-            badgeClasses:
-                'bg-secondary-container text-on-secondary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold',
+            href: operator.link('./orders'),
           ),
 
           for (final module in CatalogModule.values)

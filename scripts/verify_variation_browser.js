@@ -140,7 +140,9 @@ module.exports=async function verify({assert,fs,path,evidence,actors,log,cmd,eva
     await until(()=>document.querySelector('#inventory-history')?.innerText.includes('بيع للعميل') &&
       document.querySelector('#inventory-total')?.innerText.includes('3'));
     const trace=await evaluate(()=>document.querySelector('#inventory-history').innerText);
-    assert(trace.includes(order.result.subOrderIds[0]));
+    await require('./verify_orders_browser').verifySaleReference(
+      actors, trace, id, order.result.parentOrderId, order.result.subOrderIds[0],
+    );
     await capture('customer-sale-movement');
     pass('Stock Out and actual customer sale updated stock; inventory refresh shows the split order and revised projection');
   }

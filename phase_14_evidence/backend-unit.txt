@@ -1,0 +1,15 @@
+> test
+> npm run build && node --test test/order_math.test.mjs
+> build
+> tsc
+✔ allocates discounts without losing cents (0.6797ms)
+✔ rounds monetary values to integer cents (0.1012ms)
+✔ hashes equivalent object key order identically (0.4656ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.8593

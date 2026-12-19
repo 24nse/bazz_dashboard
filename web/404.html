@@ -7,7 +7,7 @@
     const base = '/bazz_dashboard/';
     const route = location.pathname.slice(base.length);
     if (location.pathname.startsWith(base) && route) {
-      const known = ['products', 'add-product', 'stores', 'categories', 'brands'].includes(route);
+      const known = ['products', 'add-product', 'stores', 'categories', 'brands', 'orders'].includes(route);
       location.replace(base + (known ? '#/' + route + location.search : ''));
     }
   </script>

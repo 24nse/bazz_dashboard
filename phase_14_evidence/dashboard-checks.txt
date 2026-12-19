@@ -1,0 +1,21 @@
+Analyzing bazz_dashboard...
+No issues found!
+✔ Emulator mode cannot connect from a non-loopback host (3.9267ms)
+✔ Canonical paths only, with no cross-collection IDs (1.7121ms)
+✔ A scoped permission error is propagated once without REST or another collection (1.4511ms)
+✔ The login bridge refuses a production host without initializing any SDK (1.5674ms)
+✔ No management read or assignment leaves the signed-out browser (1.2544ms)
+✔ Product upload fails closed on a non-loopback host (1.4862ms)
+✔ Signed-out product upload stops before reading files or making a request (1.181ms)
+✔ Order requests require login and cannot use a production host (6.8672ms)
+✔ Signed-out inventory requests never leave the browser (1.6208ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.0525
+✓ Completed building web assets. (12.8s)
+Completed building project to /build/jaspr.

@@ -1,6 +1,7 @@
 // Isolated callable only. Never load these emulator credentials in a Web bundle.
 'use strict';
 const {inventory} = require('./inventory');
+const {orders} = require('./orders');
 const {writeProduct} = require('./product_writer');
 const {manage} = require('./catalog');
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
@@ -143,6 +144,9 @@ exports.dashboardOperator = onCall({region: 'me-central1'}, async request => {
   const db = getFirestore(app);
   if (data.operation === 'saveProduct') {
     return writeProduct({db, app, actor, data, authenticate: () => authenticate(request), fail, deny, docId, fields, valid});
+  }
+  if (['orders.list','orders.detail','orders.transition'].includes(data.operation)) {
+    return orders(db, actor, data, {fail, deny, docId, fields, valid});
   }
   if (data.operation === 'inventory') return inventory(db, actor, data, {fail, deny, docId, fields, valid});
   if (data.operation === 'catalog') return manage(db, actor, data, {fail, deny, docId, fields, valid});

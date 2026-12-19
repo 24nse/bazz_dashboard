@@ -1,0 +1,8 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    "Authenticated order hit the disabled checkout gate on a fresh emulator"
+  ],
+  "conservation": [],
+  "documents": {}
+}

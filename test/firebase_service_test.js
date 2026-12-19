@@ -89,6 +89,18 @@ test('Signed-out product upload stops before reading files or making a request',
   assert.deepEqual(calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
 });
 
+test('Order requests require login and cannot use a production host', async () => {
+  for (const operation of ['orders.list', 'orders.detail', 'orders.transition']) {
+    const local = bridge('localhost');
+    const remote = bridge('dashboard.example');
+    const data = JSON.stringify({operation, storeId:'store_01'});
+    assert.deepEqual(JSON.parse(await local.request(data)),{error:'unauthenticated'});
+    assert.deepEqual(JSON.parse(await remote.request(data)),{error:'unavailable'});
+    assert.deepEqual(remote.calls,[]);
+    assert.deepEqual(local.calls.map(c=>c[0]),['initialize','firestore','auth','storage','me-central1']);
+  }
+});
+
 test('Signed-out inventory requests never leave the browser', async () => {
   const {request,calls}=bridge('localhost');
   for (const action of ['read','adjust']) {

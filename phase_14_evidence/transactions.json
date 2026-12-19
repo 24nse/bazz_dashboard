@@ -1,0 +1,213 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    "Actual placeOrder created two splits, a matching customer copy and two deductions",
+    "Platform and store admin views use real parents and splits",
+    "Both owners and multi-store switching isolate line snapshots and variation identity",
+    "No raw linkage, sibling data, payment, totals, contact or internal fields in owner projections",
+    "Anonymous list [UNAUTHENTICATED]",
+    "Customer list [PERMISSION_DENIED]",
+    "Customer mutation [PERMISSION_DENIED]",
+    "Revoked owner [PERMISSION_DENIED]",
+    "Platform scope by owner [PERMISSION_DENIED]",
+    "Other store list [PERMISSION_DENIED]",
+    "Forged scope [PERMISSION_DENIED]",
+    "Forged reference [PERMISSION_DENIED]",
+    "Raw parent reference [PERMISSION_DENIED]",
+    "Sibling reference by multi-owner [PERMISSION_DENIED]",
+    "Cross-store cursor [PERMISSION_DENIED]",
+    "Sibling write [PERMISSION_DENIED]",
+    "Forged split identifier [INVALID_ARGUMENT]",
+    "Parent injection [INVALID_ARGUMENT]",
+    "Payment injection [INVALID_ARGUMENT]",
+    "Amount injection [INVALID_ARGUMENT]",
+    "Unsupported cancellation [INVALID_ARGUMENT]",
+    "Unknown filter [INVALID_ARGUMENT]",
+    "Unbounded page [INVALID_ARGUMENT]",
+    "Skipped stage [FAILED_PRECONDITION]",
+    "Owner shipment [PERMISSION_DENIED]",
+    "Owner delivery [PERMISSION_DENIED]",
+    "Membership removed after opening details [PERMISSION_DENIED]",
+    "Revoked history [PERMISSION_DENIED]",
+    "Inconsistent mirror blocks all writes [FAILED_PRECONDITION]",
+    "Concurrent duplicate produced one receipt and one transition",
+    "Request reused with new payload [ALREADY_EXISTS]",
+    "Stale revision [ABORTED]",
+    "Revoked replay [PERMISSION_DENIED]",
+    "Concurrent store progress and simultaneous shipping preserved both updates and parent",
+    "Terminal state [FAILED_PRECONDITION]",
+    "Conservative aggregation, synced customer copy, terminal status and stable replay",
+    "COD pending, totals, checkout replay, original deductions and movement timestamps unchanged",
+    "owner direct SDK rules deny writes to orders, copies and history and deny audit reads",
+    "shopper direct SDK rules deny writes to orders, copies and history and deny audit reads",
+    "admin direct SDK rules deny writes to orders, copies and history and deny audit reads",
+    "anonymous direct SDK rules deny writes to orders, copies and history and deny audit reads",
+    "Personal customer access retained without granting owners direct reads",
+    "Cursor pagination and exact reference/status intersection on genuine orders"
+  ],
+  "steps": [
+    {
+      "id": "xdcwg2VBuocmvoqW1ZGF",
+      "status": "processing",
+      "mirror": "processing",
+      "payment": "pending",
+      "children": [
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_447fef1406cd",
+          "storeId": "store_02",
+          "status": "processing",
+          "stage": null,
+          "total": 170
+        },
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_585b7ce4f1d3",
+          "storeId": "store_01",
+          "status": "processing",
+          "stage": "accepted",
+          "total": 100
+        }
+      ]
+    },
+    {
+      "id": "xdcwg2VBuocmvoqW1ZGF",
+      "status": "processing",
+      "mirror": "processing",
+      "payment": "pending",
+      "children": [
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_447fef1406cd",
+          "storeId": "store_02",
+          "status": "processing",
+          "stage": "preparing",
+          "total": 170
+        },
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_585b7ce4f1d3",
+          "storeId": "store_01",
+          "status": "processing",
+          "stage": "readyForDelivery",
+          "total": 100
+        }
+      ]
+    },
+    {
+      "id": "xdcwg2VBuocmvoqW1ZGF",
+      "status": "shipped",
+      "mirror": "shipped",
+      "payment": "pending",
+      "children": [
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_447fef1406cd",
+          "storeId": "store_02",
+          "status": "shipped",
+          "stage": null,
+          "total": 170
+        },
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_585b7ce4f1d3",
+          "storeId": "store_01",
+          "status": "shipped",
+          "stage": null,
+          "total": 100
+        }
+      ]
+    },
+    {
+      "id": "xdcwg2VBuocmvoqW1ZGF",
+      "status": "shipped",
+      "mirror": "shipped",
+      "payment": "pending",
+      "children": [
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_447fef1406cd",
+          "storeId": "store_02",
+          "status": "shipped",
+          "stage": null,
+          "total": 170
+        },
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_585b7ce4f1d3",
+          "storeId": "store_01",
+          "status": "delivered",
+          "stage": null,
+          "total": 100
+        }
+      ]
+    },
+    {
+      "id": "xdcwg2VBuocmvoqW1ZGF",
+      "status": "delivered",
+      "mirror": "delivered",
+      "payment": "pending",
+      "children": [
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_447fef1406cd",
+          "storeId": "store_02",
+          "status": "delivered",
+          "stage": null,
+          "total": 170
+        },
+        {
+          "id": "xdcwg2VBuocmvoqW1ZGF_585b7ce4f1d3",
+          "storeId": "store_01",
+          "status": "delivered",
+          "stage": null,
+          "total": 100
+        }
+      ]
+    }
+  ],
+  "inventory": {
+    "before": [
+      {
+        "stock": 14,
+        "moves": []
+      },
+      {
+        "stock": 4,
+        "moves": []
+      }
+    ],
+    "after": [
+      {
+        "stock": 13,
+        "moves": [
+          [
+            "sale-84fbc2af16978b9afb862e7f05d05208dd8f6395999330e484fef076e20d731a",
+            "063933274260.337397000"
+          ]
+        ]
+      },
+      {
+        "stock": 3,
+        "moves": [
+          [
+            "sale-31d9ce58e65d6cb02ce3eea3a9f0653f94c798dd1baea7033a517bef9bfabeba",
+            "063933274260.337397000"
+          ]
+        ]
+      }
+    ],
+    "final": [
+      {
+        "stock": 13,
+        "moves": [
+          [
+            "sale-84fbc2af16978b9afb862e7f05d05208dd8f6395999330e484fef076e20d731a",
+            "063933274260.337397000"
+          ]
+        ]
+      },
+      {
+        "stock": 3,
+        "moves": [
+          [
+            "sale-31d9ce58e65d6cb02ce3eea3a9f0653f94c798dd1baea7033a517bef9bfabeba",
+            "063933274260.337397000"
+          ]
+        ]
+      }
+    ]
+  },
+  "browserParent": "dHH1CShQchzup935SqIC"
+}

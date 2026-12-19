@@ -266,7 +266,15 @@ async function main() {
   assert(groups.every(s=>s.get('paymentStatus')==='pending'));
   pass('Parent and split COD payment remain pending');
   const authorized=await call(owner,{operation:'inventory',action:'read',id:ref.id,storeId});
-  assert(authorized.movements.some(row=>row.type==='sale' && row.subOrderId===groups.find(g=>g.get('storeId')===storeId).id));
+  // Resolve the masked reference back to this exact split without returning either raw ID.
+  const ownGroup = groups.find(g=>g.get('storeId')===storeId);
+  const saleDoc = (await ledger()).docs.find(d=>d.get('subOrderId')===ownGroup.id);
+  const visible = authorized.movements.find(row=>row.id===saleDoc.id && row.type==='sale');
+  assert(visible.orderRef && !visible.subOrderId && !visible.parentOrderId);
+  const split = await call(owner,{operation:'orders.detail',storeId,ref:visible.orderRef});
+  assert.equal(split.order.ref,visible.orderRef);
+  assert.equal(split.order.revision,ownGroup.updateTime.valueOf());
+  assert.deepEqual(split.order.items.map(i=>i.variationId),ownGroup.get('items').map(i=>i.variationId));
   await reject(call(otherOwner,{operation:'inventory',action:'read',id:ref.id,storeId}),'PERMISSION_DENIED');
   await reject(call(otherOwner,{operation:'inventory',action:'adjust',id:ref.id,storeId,
     variationId:'black-m',requestId:randomUUID(),type:'stock-in',quantity:1,reason:'Cross-store test'}),'PERMISSION_DENIED');

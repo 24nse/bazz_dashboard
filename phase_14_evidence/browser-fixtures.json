@@ -1,0 +1,8 @@
+{
+  "projectId": "demo-lipsak-97e24",
+  "checks": [
+    "Eleven orders created through placeOrder for browser paging"
+  ],
+  "steps": [],
+  "browserParent": "aN6hCt9H3hHbkXohOKB8"
+}

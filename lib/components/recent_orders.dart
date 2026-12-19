@@ -1,348 +1,314 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
-class RecentOrders extends StatelessComponent {
-  const RecentOrders({super.key});
+import '../services/firebase_service.dart';
+import '../services/operator_session.dart';
+
+const orderStates = {
+  'processing': 'قيد المعالجة',
+  'accepted': 'تم القبول',
+  'preparing': 'قيد التجهيز',
+  'readyForDelivery': 'جاهز للتسليم',
+  'shipped': 'تم الشحن',
+  'delivered': 'تم التوصيل',
+  'cancelled': 'ملغي',
+};
+
+String orderTime(String value) =>
+    DateTime.parse(value).toLocal().toString().substring(0, 16);
+
+typedef _Query = ({String status, String search, String? after, int limit});
+final ordersProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>, _Query>(
+      (ref, q) => FirebaseService.orderRequest(
+        'list',
+        ref.watch(operatorProvider).storeId,
+        {
+          if (q.status.isNotEmpty) 'status': q.status,
+          if (q.search.isNotEmpty) 'search': q.search,
+          if (q.after != null) 'after': q.after,
+          'limit': q.limit,
+        },
+      ),
+      dependencies: [operatorProvider],
+      retry: (_, _) => null,
+    );
+
+const orderAction =
+    'h-10 px-5 rounded-full bg-primary text-on-primary font-bold disabled:opacity-50';
+const _field =
+    'h-11 rounded-xl border-surface-container-high bg-surface-container-low focus:ring-primary';
+const _cell = 'py-3.5 px-space-md';
+
+class RecentOrders extends StatefulComponent {
+  const RecentOrders({this.full = false, super.key});
+  final bool full;
+
+  @override
+  State<RecentOrders> createState() => _RecentOrdersState();
+}
+
+class _RecentOrdersState extends State<RecentOrders> {
+  final List<String?> _cursors = [null];
+  String _status = '', _input = '', _search = '';
+
+  void _reset() {
+    _cursors
+      ..clear()
+      ..add(null);
+  }
 
   @override
   Component build(BuildContext context) {
+    final operator = context.watch(operatorProvider);
+    final full = component.full;
+    final provider = ordersProvider((
+      status: _status,
+      search: _search,
+      after: _cursors.last,
+      limit: full ? 10 : 4,
+    ));
+    final data = context.watch(provider);
+    final rows = (data.asData?.value['rows'] as List?) ?? const [];
+    final next = data.asData?.value['after'] as String?;
+    void refresh() {
+      setState(_reset);
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).invalidate(ordersProvider);
+    }
+
     return div(
       classes:
-          'lg:col-span-2 bg-surface-container-lowest rounded-2xl shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] border border-surface-container-high/40 overflow-hidden',
+          'lg:col-span-2 min-w-0 bg-surface-container-lowest rounded-2xl shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] border border-surface-container-high/40 overflow-hidden',
       [
-        // Table Header & Filters
-        div(classes: 'p-space-lg border-b border-surface-container-high/40 flex flex-wrap items-center justify-between gap-4', [
-          div([
-            h2(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
-              Component.text('أحدث الطلبات المستلمة'),
-            ]),
-            p(classes: 'font-body-sm text-body-sm text-outline', [
-              Component.text('تحديث فوري للطلبات الواردة من تطبيق المتجر'),
-            ]),
-          ]),
-          div(classes: 'flex items-center gap-2', [
-            div(classes: 'flex items-center bg-surface-container-low p-1 rounded-xl text-on-surface-variant text-label-sm font-label-sm font-bold', [
-              button(classes: 'px-2.5 py-1 rounded-lg bg-surface-container-lowest text-primary shadow-sm', [
-                Component.text('الكل'),
-              ]),
-              button(classes: 'px-2.5 py-1 rounded-lg hover:text-primary', [
-                Component.text('قيد التجهيز'),
-              ]),
-              button(classes: 'px-2.5 py-1 rounded-lg hover:text-primary', [
-                Component.text('تم الشحن'),
-              ]),
-              button(classes: 'px-2.5 py-1 rounded-lg hover:text-primary', [
-                Component.text('مكتمل'),
-              ]),
-            ]),
-            a(classes: 'font-label-md text-label-md text-primary font-bold hover:underline px-2 py-1', href: '#', [
-              Component.text('عرض جميع الطلبات'),
-            ]),
-          ]),
-        ]),
-
-        // Orders Table Container
-        div(classes: 'overflow-x-auto', [
-          table(classes: 'w-full text-right border-collapse', [
-            thead([
-              tr(classes: 'bg-surface-container-low/50 border-b border-surface-container-high/40 text-outline font-label-sm text-label-sm uppercase', [
-                th(classes: 'py-3.5 px-space-lg', [Component.text('رقم الطلب')]),
-                th(classes: 'py-3.5 px-space-md', [Component.text('العميل')]),
-                th(classes: 'py-3.5 px-space-md', [Component.text('التاريخ والوقت')]),
-                th(classes: 'py-3.5 px-space-md', [Component.text('المنتجات')]),
-                th(classes: 'py-3.5 px-space-md', [Component.text('الإجمالي')]),
-                th(classes: 'py-3.5 px-space-md', [Component.text('الحالة')]),
-                th(classes: 'py-3.5 px-space-lg text-center', [Component.text('الإجراءات')]),
-              ]),
-            ]),
-            tbody(classes: 'divide-y divide-surface-container-high/30 font-body-sm text-body-sm', [
-              // Order Row 1
-              tr(classes: 'hover:bg-surface-container-low/40 transition-colors', [
-                td(classes: 'py-3.5 px-space-lg font-bold font-price-sm text-primary', [
-                  Component.text('#FLT-89432'),
-                ]),
-                td(classes: 'py-3.5 px-space-md', [
-                  div(classes: 'flex items-center gap-2.5', [
-                    div(classes: 'w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary overflow-hidden', [
-                      img(
-                        classes: 'w-full h-full object-cover',
-                        src:
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuBU3h17kdyMxqHnMiQSe0I-aE5gCPTMX_5rqBxqWRaZYs8BrM0Fm4uFPvZ2fwNk4HpS0wYF-OZshvpvp-7s9aNIZu_m7km1cREwlQqjnvNiEA-ivh35aVpM-ah95HZSwpiqkokiLIuzmPkokMLykp78qn3g5d6bETjcK1jsata5P8ytwj0GVV7GvhoLnHxmA-h2ktvYo1Wcsf1GmWwOSuhb8ou8U5OoNwUydveLaGugn9VjhEOV-brH',
-                        alt: 'Customer photo',
-                      ),
-                    ]),
-                    div([
-                      span(classes: 'font-label-md text-label-md font-bold text-on-surface block', [
-                        Component.text('سعد الدوسري'),
-                      ]),
-                      span(classes: 'text-[11px] text-outline', [Component.text('الرياض، المملكة')]),
-                    ]),
-                  ]),
-                ]),
-                td(classes: 'py-3.5 px-space-md text-outline', [Component.text('منذ 14 دقيقة')]),
-                td(classes: 'py-3.5 px-space-md text-on-surface font-semibold', [Component.text('حذاء نايكي + جورب')]),
-                td(classes: 'py-3.5 px-space-md font-price-sm font-bold text-on-surface', [Component.text('649 ر.س')]),
-                td(classes: 'py-3.5 px-space-md', [
-                  span(
-                    classes:
-                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold bg-amber-50 text-amber-700 border border-amber-200',
-                    [
-                      span(classes: 'w-1.5 h-1.5 rounded-full bg-amber-500', []),
-                      Component.text('قيد التجهيز'),
-                    ],
+        div(
+          classes:
+              'p-space-lg border-b border-surface-container-high/40 flex flex-wrap items-center justify-between gap-4',
+          [
+            div([
+              h2(
+                classes:
+                    'font-headline-sm text-headline-sm font-bold text-on-surface',
+                [
+                  Component.text(
+                    full ? 'قائمة الطلبات' : 'أحدث الطلبات المستلمة',
                   ),
-                ]),
-                td(classes: 'py-3.5 px-space-lg text-center', [
-                  div(classes: 'flex items-center justify-center gap-1', [
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'تفاصيل الطلب'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'visibility'},
-                          [Component.text('visibility')],
-                        ),
-                      ],
-                    ),
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'طباعة الفاتورة'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'print'},
-                          [Component.text('print')],
-                        ),
-                      ],
-                    ),
-                  ]),
-                ]),
+                ],
+              ),
+              p(classes: 'font-body-sm text-body-sm text-outline', [
+                Component.text(operator.scopeLabel),
               ]),
-
-              // Order Row 2
-              tr(classes: 'hover:bg-surface-container-low/40 transition-colors', [
-                td(classes: 'py-3.5 px-space-lg font-bold font-price-sm text-primary', [
-                  Component.text('#FLT-89431'),
-                ]),
-                td(classes: 'py-3.5 px-space-md', [
-                  div(classes: 'flex items-center gap-2.5', [
-                    div(classes: 'w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary overflow-hidden', [
-                      img(
-                        classes: 'w-full h-full object-cover',
-                        src:
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuDrV2wgS-7xvAp1YmLACSSspxNqfGG2S1p-LiyrO-w0S6n27guHAlWnQffuVZ6GBbcZ3R7-5wqKHB-iKGy4IeeUA_yruCcGrF67rWxZaRCDMeM7SIR81atIzWuBn4olTUobXiCOPsi7LxicTG6e8_GtKEMGHYsVUHLN5weWR_r5BZR2-FBZL4p98jaMlX_IOyWIsRDtFH6p5HhRxu7PHAlK8OpoNuYokpO6juHFnvUJnwzdTcsh0WWc',
-                        alt: 'Customer photo',
-                      ),
-                    ]),
-                    div([
-                      span(classes: 'font-label-md text-label-md font-bold text-on-surface block', [
-                        Component.text('ريم العتيبي'),
+            ]),
+            div(classes: 'flex flex-wrap items-center gap-2', [
+              if (full && (operator.admin || operator.stores.length > 1))
+                select(
+                  id: 'order-store',
+                  classes: _field,
+                  attributes: {'aria-label': 'نطاق المتجر'},
+                  onChange: (values) {
+                    final value = values.firstOrNull;
+                    if (value != null) {
+                      context
+                          .read(sessionProvider.notifier)
+                          .selectStore(value.isEmpty ? null : value);
+                    }
+                  },
+                  [
+                    if (operator.admin)
+                      option(value: '', selected: operator.storeId == null, [
+                        Component.text('جميع المتاجر'),
                       ]),
-                      span(classes: 'text-[11px] text-outline', [Component.text('جدة، المملكة')]),
-                    ]),
-                  ]),
-                ]),
-                td(classes: 'py-3.5 px-space-md text-outline', [Component.text('منذ 42 دقيقة')]),
-                td(classes: 'py-3.5 px-space-md text-on-surface font-semibold', [Component.text('سماعات سوني اللاسلكية')]),
-                td(classes: 'py-3.5 px-space-md font-price-sm font-bold text-on-surface', [Component.text('1,120 ر.س')]),
-                td(classes: 'py-3.5 px-space-md', [
-                  span(
-                    classes:
-                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200',
-                    [
-                      span(classes: 'w-1.5 h-1.5 rounded-full bg-primary', []),
-                      Component.text('تم الشحن'),
-                    ],
-                  ),
-                ]),
-                td(classes: 'py-3.5 px-space-lg text-center', [
-                  div(classes: 'flex items-center justify-center gap-1', [
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'تفاصيل الطلب'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'visibility'},
-                          [Component.text('visibility')],
-                        ),
-                      ],
-                    ),
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'طباعة الفاتورة'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'print'},
-                          [Component.text('print')],
-                        ),
-                      ],
-                    ),
-                  ]),
-                ]),
-              ]),
-
-              // Order Row 3
-              tr(classes: 'hover:bg-surface-container-low/40 transition-colors', [
-                td(classes: 'py-3.5 px-space-lg font-bold font-price-sm text-primary', [
-                  Component.text('#FLT-89430'),
-                ]),
-                td(classes: 'py-3.5 px-space-md', [
-                  div(classes: 'flex items-center gap-2.5', [
-                    div(classes: 'w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary overflow-hidden', [
-                      img(
-                        classes: 'w-full h-full object-cover',
-                        src:
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuBejJEAp2urB1vbTUCIieAWc6K7FCFGYEo2hbV_SoqSohajD_-oKqZALHvxxrLEq1I54cp3_fnm-wUagbVnrMuTg355_vSMLGuPXnosSAp6UWkd1HObA5q58mVYoyenKgOICPiQoZ4-wftIISyePbLruONouJK-ASsrMZ53pF_I6FdagxencMji9sFP17-2GEAXEa0FmU3d-vHdPcFpBk3PhS8d6L4wWEEdYaCR4ZAoGbIDfuO4dbBg',
-                        alt: 'Customer photo',
-                      ),
-                    ]),
-                    div([
-                      span(classes: 'font-label-md text-label-md font-bold text-on-surface block', [
-                        Component.text('فيصل الشمري'),
+                    for (final s in operator.stores)
+                      option(value: s.id, selected: s.id == operator.storeId, [
+                        Component.text(s.name),
                       ]),
-                      span(classes: 'text-[11px] text-outline', [Component.text('الدمام، المملكة')]),
-                    ]),
+                  ],
+                ),
+              select(
+                id: 'order-status',
+                classes: _field,
+                attributes: {'aria-label': 'حالة الطلب'},
+                onChange: (values) => setState(() {
+                  _status = values.firstOrNull ?? '';
+                  _reset();
+                }),
+                [
+                  option(value: '', selected: _status.isEmpty, [
+                    Component.text('جميع الحالات'),
                   ]),
-                ]),
-                td(classes: 'py-3.5 px-space-md text-outline', [Component.text('منذ ساعتين')]),
-                td(classes: 'py-3.5 px-space-md text-on-surface font-semibold', [Component.text('ساعة أبل الجيل التاسع')]),
-                td(classes: 'py-3.5 px-space-md font-price-sm font-bold text-on-surface', [Component.text('1,890 ر.س')]),
-                td(classes: 'py-3.5 px-space-md', [
-                  span(
-                    classes:
-                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200',
-                    [
-                      span(classes: 'w-1.5 h-1.5 rounded-full bg-emerald-500', []),
-                      Component.text('مكتمل ومستلم'),
-                    ],
+                  for (final key in [
+                    'processing',
+                    'shipped',
+                    'delivered',
+                    'cancelled',
+                  ])
+                    option(value: key, selected: _status == key, [
+                      Component.text(orderStates[key]!),
+                    ]),
+                ],
+              ),
+              if (!full)
+                a(
+                  classes:
+                      'font-label-md text-label-md text-primary font-bold hover:underline px-2 py-1',
+                  href: operator.link('./orders'),
+                  [Component.text('عرض جميع الطلبات')],
+                ),
+              button(
+                id: 'order-refresh',
+                classes: 'text-primary font-bold p-2',
+                onClick: refresh,
+                [Component.text('تحديث')],
+              ),
+            ]),
+            if (full)
+              div(classes: 'flex flex-wrap gap-2 items-center w-full', [
+                input(
+                  id: 'order-search',
+                  type: InputType.search,
+                  classes: '$_field grow min-w-0',
+                  value: _input,
+                  attributes: {
+                    'placeholder': 'ابحث بمرجع الطلب الكامل',
+                    'aria-label': 'مرجع الطلب الكامل',
+                  },
+                  onInput: (String value) => _input = value,
+                ),
+                button(
+                  id: 'order-find',
+                  classes: orderAction,
+                  onClick: () => setState(() {
+                    _search = _input.trim();
+                    _reset();
+                  }),
+                  [Component.text('بحث')],
+                ),
+                if (_search.isNotEmpty)
+                  button(
+                    id: 'order-clear',
+                    classes: 'text-primary p-2',
+                    onClick: () => setState(() {
+                      _input = _search = '';
+                      _reset();
+                    }),
+                    [Component.text('مسح البحث')],
                   ),
-                ]),
-                td(classes: 'py-3.5 px-space-lg text-center', [
-                  div(classes: 'flex items-center justify-center gap-1', [
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'تفاصيل الطلب'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'visibility'},
-                          [Component.text('visibility')],
-                        ),
-                      ],
-                    ),
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'طباعة الفاتورة'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'print'},
-                          [Component.text('print')],
-                        ),
-                      ],
-                    ),
-                  ]),
-                ]),
               ]),
-
-              // Order Row 4
-              tr(classes: 'hover:bg-surface-container-low/40 transition-colors', [
-                td(classes: 'py-3.5 px-space-lg font-bold font-price-sm text-primary', [
-                  Component.text('#FLT-89429'),
-                ]),
-                td(classes: 'py-3.5 px-space-md', [
-                  div(classes: 'flex items-center gap-2.5', [
-                    div(classes: 'w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary overflow-hidden', [
-                      img(
-                        classes: 'w-full h-full object-cover',
-                        src:
-                            'https://lh3.googleusercontent.com/aida-public/AB6AXuCdA3t2sMfg3KN2aOwImegZoZhy2tAdJ3ZIImGX89fjv-R70MNpL7MIwjnQlTPxSJoNlKdAE3K5ejWXqOP2wNqAIhuEvNKogJ9_OveXNPHeSsatzCd359sbNmMHKHf70Xm2LmpyapPFDM7iaCQE7Ul0HvcobeZpjHbNg0BAcuHSBTbcoIEr7iS2hZoUit-8Cmg4ba-t4ywXhqGyIUh9ECNCEtssMhqviWfMk0uv05angVOqjpQdjKMi',
-                        alt: 'Customer photo',
-                      ),
-                    ]),
-                    div([
-                      span(classes: 'font-label-md text-label-md font-bold text-on-surface block', [
-                        Component.text('نوف القحطاني'),
-                      ]),
-                      span(classes: 'text-[11px] text-outline', [Component.text('أبها، المملكة')]),
-                    ]),
-                  ]),
-                ]),
-                td(classes: 'py-3.5 px-space-md text-outline', [Component.text('منذ 3 ساعات')]),
-                td(classes: 'py-3.5 px-space-md text-on-surface font-semibold', [Component.text('حقيبة ظهر جلدية فاخرة')]),
-                td(classes: 'py-3.5 px-space-md font-price-sm font-bold text-on-surface', [Component.text('320 ر.س')]),
-                td(classes: 'py-3.5 px-space-md', [
-                  span(
-                    classes:
-                        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold bg-blue-50 text-blue-700 border border-blue-200',
-                    [
-                      span(classes: 'w-1.5 h-1.5 rounded-full bg-blue-500', []),
-                      Component.text('مدفوع - ينتظر الشحن'),
-                    ],
-                  ),
-                ]),
-                td(classes: 'py-3.5 px-space-lg text-center', [
-                  div(classes: 'flex items-center justify-center gap-1', [
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'تفاصيل الطلب'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'visibility'},
-                          [Component.text('visibility')],
-                        ),
-                      ],
-                    ),
-                    button(
-                      classes:
-                          'p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition-colors',
-                      attributes: {'title': 'طباعة الفاتورة'},
-                      [
-                        span(
-                          classes: 'material-symbols-outlined text-[18px]',
-                          attributes: {'data-icon': 'print'},
-                          [Component.text('print')],
-                        ),
-                      ],
-                    ),
-                  ]),
-                ]),
+          ],
+        ),
+        if (data.isLoading)
+          p(id: 'orders-loading', classes: 'p-space-lg', [
+            Component.text('جارٍ تحميل الطلبات…'),
+          ])
+        else if (data.hasError)
+          p(
+            id: 'orders-error',
+            classes: 'p-space-lg text-error',
+            attributes: {'role': 'alert'},
+            [
+              Component.text(
+                'تعذر تحميل الطلبات. تحقق من الصلاحية ومرجع الطلب ثم أعد المحاولة.',
+              ),
+            ],
+          )
+        else if (rows.isEmpty)
+          p(id: 'orders-empty', classes: 'p-space-lg', [
+            Component.text('لا توجد طلبات مطابقة'),
+          ])
+        else
+          div(classes: 'overflow-x-auto', [
+            table(id: 'orders-table', classes: 'w-full text-right border-collapse', [
+              thead([
+                tr(
+                  classes:
+                      'bg-surface-container-low/50 border-b border-surface-container-high/40 text-outline font-label-sm text-label-sm uppercase',
+                  [
+                    for (final name in [
+                      'مرجع الطلب',
+                      'التاريخ والوقت',
+                      'القطع',
+                      if (operator.admin) 'الإجمالي',
+                      'الحالة',
+                      'الإجراءات',
+                    ])
+                      th(classes: _cell, [Component.text(name)]),
+                  ],
+                ),
               ]),
+              tbody(
+                classes:
+                    'divide-y divide-surface-container-high/30 font-body-sm text-body-sm',
+                [
+                  for (final row in rows)
+                    tr(
+                      classes:
+                          'hover:bg-surface-container-low/40 transition-colors',
+                      [
+                        td(
+                          classes:
+                              '$_cell font-bold font-price-sm text-primary break-all',
+                          attributes: {'dir': 'ltr'},
+                          [Component.text(row['ref'])],
+                        ),
+                        td(classes: _cell, [
+                          Component.text(orderTime(row['orderDate'])),
+                        ]),
+                        td(classes: _cell, [
+                          Component.text('${row['quantity']}'),
+                        ]),
+                        if (operator.admin)
+                          td(classes: _cell, [
+                            Component.text(
+                              '${row['totalAmount']} ${row['currency']}',
+                            ),
+                          ]),
+                        td(classes: _cell, [
+                          span(classes: 'text-primary font-bold', [
+                            Component.text(
+                              orderStates[row['stage']] ?? 'غير متاح',
+                            ),
+                          ]),
+                        ]),
+                        td(classes: _cell, [
+                          a(
+                            classes: 'text-primary font-bold hover:underline',
+                            href: operator.link('./orders', id: row['ref']),
+                            [Component.text('التفاصيل')],
+                          ),
+                        ]),
+                      ],
+                    ),
+                ],
+              ),
             ]),
           ]),
-        ]),
-
-        // Table Footer Pagination Summary
-        div(classes: 'p-space-md border-t border-surface-container-high/40 bg-surface-container-low/30 flex items-center justify-between', [
-          span(classes: 'font-body-sm text-body-sm text-outline', [
-            Component.text('عرض 4 من أصل 12 طلب جديد يتطلب التعامل السريع'),
-          ]),
-          div(classes: 'flex items-center gap-1', [
-            button(classes: 'px-3 py-1 rounded-lg border border-surface-container bg-surface-container-lowest font-label-sm text-label-sm text-outline hover:text-primary transition-colors', [
-              Component.text('السابق'),
-            ]),
-            button(classes: 'px-3 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm font-bold', [
-              Component.text('1'),
-            ]),
-            button(classes: 'px-3 py-1 rounded-lg border border-surface-container bg-surface-container-lowest font-label-sm text-label-sm text-outline hover:text-primary transition-colors', [
-              Component.text('2'),
-            ]),
-            button(classes: 'px-3 py-1 rounded-lg border border-surface-container bg-surface-container-lowest font-label-sm text-label-sm text-outline hover:text-primary transition-colors', [
-              Component.text('التالي'),
-            ]),
-          ]),
-        ]),
+        if (full && !data.isLoading && !data.hasError)
+          div(
+            classes:
+                'p-space-md flex items-center gap-4 border-t border-surface-container-high/40',
+            [
+              button(
+                id: 'order-prev',
+                disabled: _cursors.length == 1,
+                classes: 'text-primary disabled:opacity-50',
+                onClick: () => setState(() {
+                  _cursors.removeLast();
+                }),
+                [Component.text('السابق')],
+              ),
+              Component.text('الصفحة ${_cursors.length}'),
+              button(
+                id: 'order-next',
+                disabled: next == null,
+                classes: 'text-primary disabled:opacity-50',
+                onClick: () => setState(() => _cursors.add(next)),
+                [Component.text('التالي')],
+              ),
+            ],
+          ),
       ],
     );
   }
