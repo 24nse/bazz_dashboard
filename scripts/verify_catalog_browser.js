@@ -73,6 +73,9 @@ module.exports = async function verify({assert, fs, path, evidence, actors, log,
   await saved();
   assert(await shown(ids.store));
   pass('Store creation used the real callable, validated required fields and blocked duplicate submissions');
+  await require('../test/admin_catalog_draft')({assert, click, field, evaluate, wait},
+    ids.store, 'متجر اختبار الإدارة');
+  pass('Admin store selector refreshed without dropping the next unsaved form');
   await open(ids.store);
   await choose('isActive','false'); await choose('isVerified','true');
   await field('city','المكلا'); await click('#catalog-save'); await saved();

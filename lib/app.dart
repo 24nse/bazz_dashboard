@@ -31,7 +31,9 @@ class _SessionGate extends StatelessComponent {
     if (session.phase != SessionPhase.ready) return OperatorGate(session);
     final operator = session.access!;
     return ProviderScope(
-      key: ValueKey(operator),
+      // Store creation or renaming refreshes the admin's store list. Keep
+      // drafts mounted while the authenticated admin and scope are unchanged.
+      key: ValueKey(operator.admin ? (operator.uid, operator.storeId) : operator),
       overrides: [operatorProvider.overrideWithValue(operator)],
       child: div(
         classes:

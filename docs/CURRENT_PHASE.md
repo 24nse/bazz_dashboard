@@ -1,4 +1,12 @@
-# Current state · Phase 15 — operational order analytics
+# Current state · Phase 16.1 — Dashboard user acceptance
+
+**PASS in isolation · 20 December 2026 · Production blocked**
+
+[Acceptance report](../PHASE_16_1_UAT_REPORT.md) and [private local handoff](../.build/phase_16_1/manifest.json). Both products were published in Chrome. Store A has 12 shirts and Store B has 8 hoodies. Restored the export and verified all four identities, 20 documents, five inventory movements and three Storage objects. The admin's next draft now survives a store-list refresh within the same scope.
+
+Keep the ignored `.build/phase_16_1` directory intact. All services stopped. Customer testing has not started. Android image routing and the customer checkout backend remain separate dependencies.
+
+## Phase 15 · inherited operational analytics
 
 **PASS in isolation · Production BLOCKED · 20 December 2026**
 
