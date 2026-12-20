@@ -3,6 +3,7 @@ import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_riverpod/jaspr_riverpod.dart';
 
 import '../services/operator_session.dart';
+import '../services/order_metrics.dart';
 
 class HeaderBar extends StatelessComponent {
   const HeaderBar({super.key});
@@ -10,6 +11,7 @@ class HeaderBar extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final operator = context.watch(operatorProvider);
+    final period = context.watch(orderPeriodProvider);
     return header(
       classes:
           'bg-surface-container-lowest px-space-xl py-3.5 shadow-sm flex items-center justify-between z-20 flex-shrink-0',
@@ -17,12 +19,16 @@ class HeaderBar extends StatelessComponent {
         // Greeting & Search Input
         div(classes: 'flex items-center gap-6 min-w-0', [
           div(classes: 'min-w-0 max-w-[175px]', [
-            h1(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface truncate', [
-              Component.text(operator.roleLabel),
-            ]),
-            p(id: 'operator-scope', classes: 'font-body-sm text-body-sm text-outline truncate', [
-              Component.text(operator.scopeLabel),
-            ]),
+            h1(
+              classes:
+                  'font-headline-sm text-headline-sm font-bold text-on-surface truncate',
+              [Component.text(operator.roleLabel)],
+            ),
+            p(
+              id: 'operator-scope',
+              classes: 'font-body-sm text-body-sm text-outline truncate',
+              [Component.text(operator.scopeLabel)],
+            ),
           ]),
 
           // Global Search Bar
@@ -37,7 +43,9 @@ class HeaderBar extends StatelessComponent {
               classes:
                   'w-full h-11 pr-11 pl-4 bg-surface-container-low rounded-full border-0 text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all',
               type: InputType.text,
-              attributes: {'placeholder': 'ابحث برقم الطلب، اسم المنتج، العميل...'},
+              attributes: {
+                'placeholder': 'ابحث برقم الطلب، اسم المنتج، العميل...',
+              },
             ),
             span(
               classes:
@@ -54,30 +62,27 @@ class HeaderBar extends StatelessComponent {
             classes:
                 'hidden sm:flex items-center gap-1 bg-surface-container-low p-1 rounded-full border border-surface-container',
             [
-              button(
-                classes:
-                    'px-3 py-1.5 rounded-full font-label-sm text-label-sm font-bold bg-primary text-on-primary shadow-sm transition-all',
-                [Component.text('اليوم')],
-              ),
-              button(
-                classes:
-                    'px-3 py-1.5 rounded-full font-label-sm text-label-sm text-outline hover:text-on-surface transition-all',
-                [Component.text('آخر 7 أيام')],
-              ),
-              button(
-                classes:
-                    'px-3 py-1.5 rounded-full font-label-sm text-label-sm text-outline hover:text-on-surface transition-all',
-                [Component.text('آخر 30 يوماً')],
-              ),
-              button(
-                classes:
-                    'px-3 py-1.5 rounded-full font-label-sm text-label-sm text-outline hover:text-on-surface transition-all',
-                [Component.text('هذا العام')],
-              ),
+              for (final choice in OrderPeriod.values)
+                button(
+                  id: 'period-${choice.name}',
+                  attributes: {
+                    'aria-pressed': '${period == choice}',
+                    'title': 'فترة مؤشرات الطلبات في الرئيسية',
+                  },
+                  classes:
+                      'px-3 py-1.5 rounded-full font-label-sm text-label-sm font-bold transition-all '
+                      '${period == choice ? "bg-primary text-on-primary shadow-sm" : "text-outline hover:text-on-surface"}',
+                  onClick: () =>
+                      context.read(orderPeriodProvider.notifier).select(choice),
+                  [Component.text(choice.label)],
+                ),
             ],
           ),
 
-          div(classes: 'h-6 w-px bg-surface-container-high hidden sm:block', []),
+          div(
+            classes: 'h-6 w-px bg-surface-container-high hidden sm:block',
+            [],
+          ),
 
           // Storefront Live Preview Icon Button
           a(

@@ -90,7 +90,7 @@ test('Signed-out product upload stops before reading files or making a request',
 });
 
 test('Order requests require login and cannot use a production host', async () => {
-  for (const operation of ['orders.list', 'orders.detail', 'orders.transition']) {
+  for (const operation of ['orders.list', 'orders.detail', 'orders.transition', 'orders.metrics']) {
     const local = bridge('localhost');
     const remote = bridge('dashboard.example');
     const data = JSON.stringify({operation, storeId:'store_01'});

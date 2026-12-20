@@ -3,6 +3,7 @@
 const {createCipheriv, createDecipheriv, hkdfSync} = require('node:crypto');
 const {FieldPath, FieldValue, Timestamp} = require('firebase-admin/firestore');
 const {requestHash} = require('./customer-order/order_math');
+const {orderMetrics} = require('./order_metrics');
 
 // The canonical split ID contains the parent ID. Use the platform's deterministic
 // AES key-wrap with padding for a stable, reversible reference in one store only.
@@ -35,10 +36,11 @@ function aggregate(children) {
 }
 
 async function orders(db, actor, data, {fail, deny, fields, valid, docId}) {
+  const metrics = data.operation === 'orders.metrics';
   const list = data.operation === 'orders.list';
   const mutate = data.operation === 'orders.transition';
   const keys = ['operation','storeId','allStores'];
-  fields(data, keys.concat(list ? ['status','after','search','limit'] :
+  fields(data, keys.concat(metrics ? ['range'] : list ? ['status','after','search','limit'] :
     mutate ? ['ref','next','revision','requestId'] : ['ref']));
   const all = data.allStores === true;
   if (all ? (!actor.admin || data.storeId !== undefined || mutate) :
@@ -108,6 +110,10 @@ async function orders(db, actor, data, {fail, deny, fields, valid, docId}) {
       }
       if (!(await tx.get(db.doc('Stores/'+store))).exists) deny();
     }
+    const scopedOrders = all ? root : db.collectionGroup('SubOrders').where('storeId','==',store);
+    if (metrics) {
+      return orderMetrics(tx, scopedOrders, data.range, fail, all ? 'parent' : 'sub');
+    }
     if (list) {
       const {status,after,search,limit=10} = data;
       if ((status !== undefined && !statuses.includes(status)) ||
@@ -118,7 +124,7 @@ async function orders(db, actor, data, {fail, deny, fields, valid, docId}) {
         const item = await tx.get(target(parentId(search)));
         docs = item.exists && (!status || item.get('status') === status) ? [item] : [];
       } else {
-        let q = all ? root : db.collectionGroup('SubOrders').where('storeId','==',store);
+        let q = scopedOrders;
         if (status) q = q.where('status','==',status);
         q = q.orderBy('orderDate','desc').orderBy(FieldPath.documentId(),'desc');
         if (after !== undefined) {

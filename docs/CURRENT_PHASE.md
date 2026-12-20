@@ -1,22 +1,46 @@
-# Current state · Phase 14
+# Current state · Phase 15 — operational order analytics
 
-**PASS in isolation · Production BLOCKED · Phase 15 awaiting a separate decision**
+**PASS in isolation · Production BLOCKED · 20 December 2026**
+
+Dashboard `main` at `5d2fae4` was two commits ahead of `origin/main`. Ten modified and three untracked files already contained the callable, bridge, scoped providers, dashboard components and initial tests. Preserved that work and Phase 14 order handling, recent orders, inventory and session isolation. Completed count reconciliation, response validation, distinct failure states, focused verification and the dashboard-only workflow. Final tree has 14 modified and five untracked files, all unstaged.
+
+## Working files
+
+- Callable and staging · [dashboard.js](../emulator/dashboard.js), [orders.js](../emulator/orders.js), [order_metrics.js](../emulator/order_metrics.js), [dashboard_emulators.js](../scripts/dashboard_emulators.js).
+- Web · [firebase.js](../web/firebase.js), [order_metrics.dart](../lib/services/order_metrics.dart), [dashboard_page.dart](../lib/pages/dashboard_page.dart), [header_bar.dart](../lib/components/header_bar.dart), [kpi_cards.dart](../lib/components/kpi_cards.dart), [revenue_chart.dart](../lib/components/revenue_chart.dart), [category_sales.dart](../lib/components/category_sales.dart).
+- Verification · [firebase_service_test.js](../test/firebase_service_test.js), [order_metrics_test.js](../test/order_metrics_test.js), [order_metrics_emulator.js](../test/order_metrics_emulator.js), [verify_browser.js](../scripts/verify_browser.js), [verify_metrics_browser.js](../scripts/verify_metrics_browser.js).
+- Workflow · [AGENTS.md](../AGENTS.md), [ENGINEERING_RULES.md](ENGINEERING_RULES.md) and this status file.
+
+## Reporting contract
+
+- `dashboardOperator` serves `orders.metrics` after live account and scope checks. Explicit admin platform requests count root `Orders` parents once. Store requests count `SubOrders` by stored `storeId`, with current owner membership checked within the read-only transaction. Responses contain period, timestamp, counts and trend only.
+- Use `orderDate` from UTC+3 midnight through the server clock. Today is hourly, the last 7 and 30 calendar dates include today, and the current year is monthly. Current `processing` includes accepted, preparing and ready splits. Add shipped and delivered for the non-cancelled total. Stock remains independent. No COD collection is inferred.
+- At most 35 Firestore count queries per request, up to five concurrent trend queries. Empty scopes skip status and trend queries. Reconcile all dated records, cancellations, status totals and buckets. Reject incomplete counts or time axes. No order pagination or order documents enter the analytics response.
+
+## Fresh verification
+
+- **PASS** — [14 JS checks](../build/phase_15/evidence/unit.txt) and [isolated callable checks, Dart analysis and Jaspr build](../build/phase_15/evidence/verification.txt). Platform totals were 29, 31, 33 and 35. Today's two stores counted 28 and 2 with one shared parent. Checked all periods, customer-copy exclusion, forged scope, revoked membership, stale admin claims, malformed records and response allowlists.
+- **PASS** — [10 Chrome checks](../build/phase_15/evidence/browser.json) including matching charts, stock, rapid scope/account/period changes, loading, empty, actual denial and injected failure/truncation. RTL screenshots at [900](../build/phase_15/evidence/metrics-900.png), [1024](../build/phase_15/evidence/metrics-1024.png) and [1440](../build/phase_15/evidence/metrics-1440.png) px. Evidence is local and ignored by Git.
+- Only loopback Auth, Firestore and Functions ran for `demo-lipsak-97e24`. The standard launcher needs external rules, Functions packages and TypeScript sources. Used dashboard-local staged Firestore rules, compiled `order_math.js` and `inventory_projection.js`, and offline cached packages. Only the dashboard callable was loaded. Checkout stayed disabled. All test ports closed after targeted Firestore cleanup.
+- **NOT TESTED** — Production indexes, load, staging or legacy records lacking a valid creation timestamp. Verify `Orders(orderType, status, orderDate)` and collection-group `SubOrders(storeId, orderType, status, orderDate)` plus the store/date scope index before release. No other checkout, production access, rule/index changes, migrations or deployment.
+
+## Phase 14 · inherited
 
 The approved store fulfillment slice is implemented locally on top of dashboard `3a4df67` and customer `bc55ed1`. See [completion](../PHASE_14_COMPLETION_REPORT.md), [integration](../VENDOR_ORDER_INTEGRATION_REPORT.md), [transition contract](../ORDER_STATUS_AND_AGGREGATION_CONTRACT.md), [privacy](../ORDER_AUTHORIZATION_AND_PRIVACY_REPORT.md) and [test evidence](../PHASE_14_TESTING_REPORT.md).
 
-## Current results
+### Phase 14 results
 
 - **PASS** — Scoped parent and split reads, preparation, administrator shipment and delivery, history, replay, conservative aggregation, copy refresh and unit-price compatibility. The owner-facing inventory response now uses the same masked store reference as orders.
 - **PASS** — 43 order checks, 75 access regressions, 30 checkout and inventory checks, 10 Chrome scenarios, 9 JS tests, 6 Flutter tests and 3 backend unit tests. Both local gates restored and verified by a fresh authenticated denial. The Windows Firestore process needed targeted cleanup after emulator shutdown.
 - **PARTIAL** — Global catalog price ordering and stable pagination still require a separate [search decision](PHASE_13_1_VERIFICATION.md). The positive-parent checkout tests and high-volume characterization are inherited. No catalog schema, search index or data migration changed here.
 - **BLOCKED for release** — Staging, deployed indexes, IAM, durable key management, legacy reconciliation, existing direct admin product writes, media policies, production registration and physical acceptance remain open. COD collection and delivery pricing are unapproved.
 
-## Earlier isolated results · inherited
+### Earlier isolated results · inherited
 
 - **PASS in isolation** — The [product writer](../emulator/product_writer.js) and [inventory transactions](../emulator/inventory.js) use the shared projection. Checkout requires the selected variation, recomputes aggregate and cheapest stocked offer, and records sales with the trusted order. [30 transaction checks](../phase_13_1_evidence/order-inventory.json) include concurrent purchase and adjustment results of 6 − 2 + 5 = 9 and 9 − 2 − 2 = 5, replay and rollback.
 - **PASS in isolation** — [Six Chrome scenarios](../phase_13_1_evidence/browser.json) and [saved product evidence](../phase_13_1_evidence/documents.json) show 11 units at regular/sale 32.00/27.50, edit to 35.25/29.50, adjustments to 12 units and sale of 9 leaving 3 at 31.00/0. That earlier bundle was since superseded. [Sale history](../phase_13_1_evidence/customer-sale-movement.png) displays the store's split reference.
 - **PASS in isolation** — [Six cross-client checks](../phase_13_1_evidence/customer-contract.txt), [29 focused Flutter tests](../phase_13_1_evidence/flutter-tests.txt), [eight catalog/model checks](../phase_13_1_evidence/catalog-tests.txt) and [Flutter analysis](../phase_13_1_evidence/flutter-analysis.txt). The narrower run overlaps the broader one. Security artifacts show [75 authorization](../phase_13_1_evidence/authorization.json), [43 product/media](../phase_13_1_evidence/product-media-security.json) and [48 variation/inventory](../phase_13_1_evidence/variation-inventory-security.json) checks. JS 8, backend 3, dashboard analysis, Jaspr and TypeScript builds are reported in the prior transaction report. No new passes are claimed.
 
-## Next decision
+## Boundary
 
-See [Phase 15 readiness](../PHASE_15_READINESS_REPORT.md) and [roadmap](PROJECT_ROADMAP.md). No implementation, deployment, checkout or migration is authorized by these reports.
+Phase 15 ends with dashboard verification. Further implementation, checkout, migration and release actions require separate approval.

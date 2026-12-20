@@ -29,7 +29,7 @@ if (fs.realpathSync(modules) !== fs.realpathSync(installed)) throw Error('Unexpe
 const {dependencies} = JSON.parse(fs.readFileSync(path.join(customer, 'functions/package.json')));
 fs.writeFileSync(path.join(source,'package.json'), JSON.stringify({name:'isolated-dashboard',
   private:true, main:includeOrders?'orders-and-dashboard.js':'dashboard.js', engines:{node:'20'}, dependencies}));
-for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js', 'orders.js']) {
+for (const file of ['dashboard.js', 'catalog.js', 'product_writer.js', 'product_media.js', 'variations.js', 'inventory.js', 'orders.js', 'order_metrics.js']) {
   fs.copyFileSync(path.join('emulator', file), path.join(source, file));
 }
 {

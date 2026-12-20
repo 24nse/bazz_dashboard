@@ -145,7 +145,7 @@ exports.dashboardOperator = onCall({region: 'me-central1'}, async request => {
   if (data.operation === 'saveProduct') {
     return writeProduct({db, app, actor, data, authenticate: () => authenticate(request), fail, deny, docId, fields, valid});
   }
-  if (['orders.list','orders.detail','orders.transition'].includes(data.operation)) {
+  if (['orders.list','orders.detail','orders.transition','orders.metrics'].includes(data.operation)) {
     return orders(db, actor, data, {fail, deny, docId, fields, valid});
   }
   if (data.operation === 'inventory') return inventory(db, actor, data, {fail, deny, docId, fields, valid});
