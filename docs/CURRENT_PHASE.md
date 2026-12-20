@@ -1,4 +1,12 @@
-# Current state · Phase 16.1 — Dashboard user acceptance
+# Current state · Phase 16.3 — Dashboard fulfillment acceptance
+
+**PASS in isolation · 20 December 2026 · Production blocked**
+
+[UAT report](../PHASE_16_3_DASHBOARD_FULFILLMENT_UAT_REPORT.md) and [private local handoff](../.build/phase_16_3/handoff/manifest.json). The original Phase 16.2 order `grlSO7tptMCNm44xrR3x`, both splits and the customer copy are delivered. COD remains pending at SAR 270. Stock is 11 shirts and 7 hoodies, with all seven original inventory movements unchanged.
+
+The fresh import verified 40 documents and ten history receipts. Keep the entire ignored `.build/phase_16_3` directory private. Services are stopped. The next customer check must read the same order without checkout. Phase 16.4 has not started.
+
+## Phase 16.1 · inherited dashboard user acceptance
 
 **PASS in isolation · 20 December 2026 · Production blocked**
 
