@@ -59,7 +59,6 @@ class _AddProductPageState extends State<AddProductPage> {
   void Function()? cancelUpload;
   late final JSFunction unload;
   late final JSFunction clickGuard;
-  static const targetCollection = FirebaseService.products;
 
   bool get creating => initial == null;
   bool get variable => initial?.isVariable ?? variableDraft;
@@ -356,7 +355,7 @@ class _AddProductPageState extends State<AddProductPage> {
               'permission-denied' || 'unauthenticated' => 'لا تملك صلاحية حفظ المنتج',
               'aborted' => 'تغير المنتج. أعد تحميله قبل الحفظ',
               'already-exists' => 'معرف المنتج مستخدم. تحقق من قائمة المنتجات قبل المحاولة',
-              'failed-precondition' => 'تحقق من نشاط المتجر والمراجع المختارة',
+              'failed-precondition' => 'تحقق من نشاط المتجر وصحة التصنيف والعلامة التجارية',
               _ => 'تعذر تأكيد الحفظ. تحقق من القائمة قبل إعادة المحاولة',
             };
           });
@@ -372,11 +371,11 @@ class _AddProductPageState extends State<AddProductPage> {
     final brands = context.watch(catalogListProvider(CatalogModule.brands));
     if (isLoading || loadError != null) {
       return main_(classes: 'p-space-xl', [
-        p([Component.text(loadError ?? 'جارٍ تحميل المنتج...')]),
+        p(attributes: {'role': loadError == null ? 'status' : 'alert'}, [Component.text(loadError ?? 'جارٍ تحميل المنتج...')]),
         a(href: operator.link('./products'), classes: 'text-primary', [Component.text('العودة للمنتجات')]),
       ]);
     }
-    final pageTitle = creating ? 'إضافة منتج جديد' : 'تحرير المنتج · $_productId';
+    final pageTitle = creating ? 'إضافة منتج جديد' : 'تعديل المنتج';
 
     return main_(id: 'product-editor', classes: 'flex-1 overflow-y-auto custom-scroll p-space-xl space-y-space-xl', [
       // Top Breadcrumb & Actions Bar
@@ -384,9 +383,9 @@ class _AddProductPageState extends State<AddProductPage> {
         classes:
             'flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-surface-container-high/40',
         [
-          div(classes: 'flex flex-col gap-1', [
+          div(classes: 'min-w-0 max-w-full flex flex-col gap-1', [
             // Breadcrumbs
-            div(classes: 'flex items-center gap-2 text-outline text-body-sm font-label-md', [
+            div(classes: 'flex flex-wrap items-center gap-2 text-outline text-body-sm font-label-md', [
               a(
                 classes: 'hover:text-primary transition-colors flex items-center gap-1',
                 href: operator.link('./'),
@@ -404,16 +403,16 @@ class _AddProductPageState extends State<AddProductPage> {
             ]),
             h1(
               classes:
-                  'font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-2.5',
+                  'font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-2.5 [overflow-wrap:anywhere]',
               [
                 div(
                   classes:
-                      'w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center',
+                      'w-9 h-9 shrink-0 rounded-xl bg-primary-fixed text-primary flex items-center justify-center',
                   [
-                    span(classes: 'material-symbols-outlined text-[22px]', [Component.text('add_box')]),
+                    span(classes: 'material-symbols-outlined text-[22px]', [Component.text(creating ? 'add_box' : 'edit')]),
                   ],
                 ),
-                Component.text('$pageTitle (Root Collection: $targetCollection)'),
+                Component.text(creating ? pageTitle : '$pageTitle · ${initial!.displayName}'),
               ],
             ),
           ]),
@@ -436,7 +435,7 @@ class _AddProductPageState extends State<AddProductPage> {
               disabled: saving || categories.asData == null || brands.asData == null,
               onClick: () => _save(operator),
               [
-                span(classes: 'material-symbols-outlined text-[20px]', [Component.text('cloud_done')]),
+                span(classes: 'material-symbols-outlined text-[20px]', [Component.text('save')]),
                 Component.text(
                   saving
                       ? 'جارٍ الحفظ…'
@@ -450,7 +449,9 @@ class _AddProductPageState extends State<AddProductPage> {
         ],
       ),
 
-      if (message != null)
+      if (dirty && !saving && !failed)
+        p(id: 'product-draft', classes: 'text-outline', [Component.text('تغييرات غير محفوظة')])
+      else if (message != null)
         p(
           id: 'product-feedback',
           attributes: {'role': failed ? 'alert' : 'status'},
@@ -460,10 +461,10 @@ class _AddProductPageState extends State<AddProductPage> {
       if (categories.hasError || brands.hasError)
         p(
           attributes: {'role': 'alert'},
-          [Component.text('تعذر تحميل الأقسام أو العلامات التجارية. أعد تحميل الصفحة.')],
+          [Component.text('تعذر تحميل التصنيفات أو العلامات التجارية. أعد تحميل الصفحة.')],
         ),
       if (categories.isLoading || brands.isLoading)
-        p(attributes: {'role': 'status'}, [Component.text('جارٍ تحميل الأقسام والعلامات التجارية…')]),
+        p(attributes: {'role': 'status'}, [Component.text('جارٍ تحميل التصنيفات والعلامات التجارية…')]),
       if (saving)
         div(
           id: 'product-upload-progress',
@@ -517,9 +518,9 @@ class _AddProductPageState extends State<AddProductPage> {
         ),
 
       // Main Two-Column Layout (Form Body)
-      div(classes: 'grid grid-cols-1 lg:grid-cols-3 gap-space-xl items-start', [
+      div(classes: 'grid grid-cols-1 xl:grid-cols-3 gap-space-xl items-start', [
         // Left Column (Wide, 2/3): Core Product Details & Media
-        div(classes: 'lg:col-span-2 space-y-space-xl', [
+        div(classes: 'xl:col-span-2 min-w-0 space-y-space-xl', [
           // 1. Basic Information Form Card
           div(
             classes:
@@ -538,7 +539,7 @@ class _AddProductPageState extends State<AddProductPage> {
                 // Title (Required)
                 div([
                   label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                    Component.text('اسم المنتج (title) *'),
+                    Component.text('اسم المنتج *'),
                   ]),
                   input(
                     id: 'input-title',
@@ -549,16 +550,16 @@ class _AddProductPageState extends State<AddProductPage> {
                     disabled: saving,
                     onInput: (String value) {
                       title = value;
-                      dirty = true;
+                      if (!dirty) setState(() => dirty = true);
                     },
-                    attributes: {'placeholder': 'أدخل اسم المنتج باللغة العربية'},
+                    attributes: {'placeholder': 'أدخل اسم المنتج'},
                   ),
                 ]),
 
                 // Description
                 div([
                   label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                    Component.text('الوصف التفصيلي (description)'),
+                    Component.text('الوصف التفصيلي'),
                   ]),
                   textarea(
                     id: 'input-description',
@@ -567,7 +568,7 @@ class _AddProductPageState extends State<AddProductPage> {
                     disabled: saving,
                     onInput: (String value) {
                       description = value;
-                      dirty = true;
+                      if (!dirty) setState(() => dirty = true);
                     },
                     attributes: {
                       'rows': '3',
@@ -601,11 +602,8 @@ class _AddProductPageState extends State<AddProductPage> {
                         Component.text('payments'),
                       ]),
                       h2(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
-                        Component.text('التسعير والتخفيضات (price & salePrice)'),
+                        Component.text('التسعير والتخفيضات'),
                       ]),
-                    ]),
-                    span(classes: 'text-xs text-outline font-mono', [
-                      Component.text('Schema: price, salePrice, saleLabel'),
                     ]),
                   ],
                 ),
@@ -614,7 +612,7 @@ class _AddProductPageState extends State<AddProductPage> {
                   // Base Price (price)
                   div([
                     label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                      Component.text('السعر الأساسي (price) *'),
+                      Component.text('السعر الأساسي *'),
                     ]),
                     div(classes: 'relative', [
                       input(
@@ -626,9 +624,9 @@ class _AddProductPageState extends State<AddProductPage> {
                         value: price,
                         onInput: (num value) {
                           price = value.isFinite ? value.toString() : '';
-                          dirty = true;
+                          setState(() => dirty = true);
                         },
-                        attributes: {'placeholder': '299', 'step': '0.5'},
+                        attributes: {'step': '0.01', 'min': '0'},
                       ),
                       span(
                         classes:
@@ -641,7 +639,7 @@ class _AddProductPageState extends State<AddProductPage> {
                   // Sale Price (salePrice)
                   div([
                     label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                      Component.text('سعر البيع المخفض (salePrice)'),
+                      Component.text('السعر المخفض'),
                     ]),
                     div(classes: 'relative', [
                       input(
@@ -653,9 +651,9 @@ class _AddProductPageState extends State<AddProductPage> {
                         value: salePrice,
                         onInput: (num value) {
                           salePrice = value.isFinite ? value.toString() : '';
-                          dirty = true;
+                          setState(() => dirty = true);
                         },
-                        attributes: {'placeholder': '239', 'step': '0.5'},
+                        attributes: {'step': '0.01', 'min': '0'},
                       ),
                       span(
                         classes:
@@ -668,7 +666,7 @@ class _AddProductPageState extends State<AddProductPage> {
                   // Sale Label (saleLabel)
                   div([
                     label(classes: 'block font-label-md text-label-md font-semibold text-on-surface mb-1.5', [
-                      Component.text('ملصق التخفيض (saleLabel)'),
+                      Component.text('معاينة الخصم'),
                     ]),
                     input(
                       id: 'input-sale-label',
@@ -701,7 +699,7 @@ class _AddProductPageState extends State<AddProductPage> {
             ]),
           ]),
         ]),
-        div(classes: 'space-y-space-xl', [
+        div(classes: 'min-w-0 space-y-space-xl', [
           div(classes: _card, [
             _heading('category', 'التصنيف والعلامة التجارية'),
             _select(
@@ -735,7 +733,9 @@ class _AddProductPageState extends State<AddProductPage> {
                 variable ? 'منتج متعدد الخيارات · التعديل من جدول التركيبات وصفحة المخزون' : 'منتج بسيط',
               ),
             ]),
-            p([Component.text(isActive ? 'الحالة: نشط' : 'الحالة: غير نشط')]),
+            p([Component.text(creating
+                ? 'مسودة غير منشورة'
+                : isActive ? 'حالة المنتج · نشط' : 'حالة المنتج · غير نشط')]),
           ]),
           div(classes: _card, [
             _heading('store', 'المتجر'),
@@ -749,8 +749,8 @@ class _AddProductPageState extends State<AddProductPage> {
               (v) => storeId = v,
               disabled: !creating || !operator.admin || operator.storeId != null,
             ),
-            if (_productId.isNotEmpty)
-              p(classes: 'text-xs text-outline break-all', [Component.text(_productId)]),
+            p(classes: 'text-xs text-outline', [Component.text(creating ? 'مرجع المسودة' : 'مرجع المنتج')]),
+            p(classes: 'text-xs text-outline break-all', attributes: {'dir': 'ltr'}, [Component.text(_productId)]),
           ]),
         ]),
       ]),
@@ -788,7 +788,7 @@ class _AddProductPageState extends State<AddProductPage> {
         attributes: {'min': '0', 'step': '1'},
         onInput: (num v) {
           update(v.isFinite ? v.toString() : '');
-          dirty = true;
+          if (!dirty) setState(() => dirty = true);
         },
       )
     else
@@ -800,7 +800,7 @@ class _AddProductPageState extends State<AddProductPage> {
         disabled: disabled || saving,
         onInput: (String v) {
           update(v);
-          dirty = true;
+          if (!dirty) setState(() => dirty = true);
         },
       ),
   ]);

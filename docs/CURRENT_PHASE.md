@@ -1,4 +1,16 @@
-# Current state · Phase 16.3 — Dashboard fulfillment acceptance
+# Current state · Phase 17.1 — Dashboard commercial readiness
+
+**PASS in isolation · 20 December 2026 · Production BLOCKED**
+
+[Completion report](../PHASE_17_1_COMPLETION_REPORT.md) · [Private acceptance summary](../.build/phase_17_1/evidence/summary.json)
+
+The compiled BAZZ dashboard passed focused Chrome acceptance for the administrator and both store owners at 900, 1024 and 1440 px. Updated Arabic presentation, real product loading states, draft feedback, scoped names, prices and order payment labels. No authorization or persistence contracts changed.
+
+A private copy of the Phase 16.3 handoff retained all 40 documents and the expected canonical digest before and after acceptance. The parent and both store orders remained delivered, COD pending at SAR 270. Stock, seven movements, ten fulfillment events and original images were unchanged. Task services are stopped. Keep the ignored `.build/phase_17_1/` evidence and protected material private.
+
+Phase 16 end-to-end acceptance is inherited. Phase 17.2 awaits a separate decision. No production checkout, deployment or release is authorized.
+
+## Phase 16.3 · inherited dashboard fulfillment acceptance
 
 **PASS in isolation · 20 December 2026 · Production blocked**
 

@@ -68,19 +68,28 @@ final filteredProductsProvider = Provider<List<ProductModel>>((ref) {
 /// Number of loaded products within the selected filter.
 final totalProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
-  return asyncState.maybeWhen(data: (list) => list.length, orElse: () => null);
+  return asyncState.maybeWhen(
+    skipLoadingOnRefresh: false,
+    data: (list) => list.length,
+    orElse: () => null,
+  );
 }, dependencies: [productsNotifierProvider]);
 
 /// Number of active (published) products.
 final activeProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
-  return asyncState.maybeWhen(data: (list) => list.where((p) => p.isActive).length, orElse: () => null);
+  return asyncState.maybeWhen(
+    skipLoadingOnRefresh: false,
+    data: (list) => list.where((p) => p.isActive).length,
+    orElse: () => null,
+  );
 }, dependencies: [productsNotifierProvider]);
 
 /// Number of products with low stock (<= 10) or out of stock (0).
 final lowStockProductsCountProvider = Provider<int?>((ref) {
   final asyncState = ref.watch(productsNotifierProvider);
   return asyncState.maybeWhen(
+    skipLoadingOnRefresh: false,
     data: (list) => list.where((p) => p.isLowStock || p.isOutOfStock).length,
     orElse: () => null,
   );

@@ -39,7 +39,7 @@ class QuickActions extends StatelessComponent {
                     ),
                   ]),
                   span(classes: 'font-label-md text-label-md font-bold', [
-                    Component.text('إضافة منتج جديد للمتجر +'),
+                    Component.text('إضافة منتج جديد'),
                   ]),
                 ]),
                 span(

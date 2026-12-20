@@ -18,7 +18,7 @@ final _detail = FutureProvider.autoDispose.family<Map<String, dynamic>, String>(
 );
 
 const _card =
-    'rounded-2xl bg-surface-container-lowest border border-surface-container-high/40 p-5 shadow-sm space-y-3';
+    'rounded-2xl bg-surface-container-lowest border border-surface-container-high/40 p-5 shadow-sm space-y-3 [overflow-wrap:anywhere]';
 const _next = {
   'processing': 'accepted',
   'accepted': 'preparing',
@@ -193,13 +193,23 @@ class _OrdersPageState extends State<OrdersPage> {
       ),
       p([
         Component.text(
-          '${orderTime(order['orderDate'])} · ${orderStates[order['stage']] ?? "حالة غير معروفة"}',
+          '${orderTime(order['orderDate'])} · حالة الطلب · ${orderStates[order['stage']] ?? "حالة غير معروفة"}',
         ),
       ]),
       if (order.containsKey('totalAmount')) ...[
         p([
           Component.text(
-            'الإجمالي ${order['totalAmount']} ${order['currency']} · ${order['paymentMethod']} · ${order['paymentStatus'] == 'pending' ? 'بانتظار الدفع' : order['paymentStatus']}',
+            'الإجمالي ${order['totalAmount']} ${order['currency']}',
+          ),
+        ]),
+        p([
+          Component.text(
+            'طريقة الدفع · ${order['paymentMethod'] == 'COD' ? 'الدفع عند الاستلام (COD)' : order['paymentMethod']}',
+          ),
+        ]),
+        p([
+          Component.text(
+            'حالة الدفع · ${order['paymentStatus'] == 'pending' ? 'بانتظار الدفع' : order['paymentStatus']}',
           ),
         ]),
         if (address != null) ...[
@@ -244,7 +254,7 @@ class _OrdersPageState extends State<OrdersPage> {
         if (access.admin && access.storeId == null)
           p([
             Component.text(
-              'حصة المتجر ${row['totalAmount']} ${row['currency']}',
+              'إجمالي طلب المتجر ${row['totalAmount']} ${row['currency']}',
             ),
           ]),
         for (final item in row['items'])
@@ -285,7 +295,7 @@ class _OrdersPageState extends State<OrdersPage> {
             ],
           ),
         if ((row['history'] as List).isNotEmpty) ...[
-          h3(classes: 'font-bold', [Component.text('سجل التجهيز')]),
+          h3(classes: 'font-bold', [Component.text('سجل حالات الطلب')]),
           for (final event in row['history'])
             p(classes: 'text-sm text-outline', [
               Component.text(

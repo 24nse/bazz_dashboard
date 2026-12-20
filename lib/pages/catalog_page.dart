@@ -52,6 +52,7 @@ class _CatalogPageState extends State<CatalogPage> {
   bool get stores => module == CatalogModule.stores;
   bool get categories => module == CatalogModule.categories;
   bool get brands => module == CatalogModule.brands;
+  String get _addLabel => stores ? 'إضافة متجر' : categories ? 'إضافة تصنيف' : 'إضافة علامة تجارية';
 
   void _open(Map<String, dynamic>? record) => setState(() {
     _draft.clear();
@@ -150,7 +151,7 @@ class _CatalogPageState extends State<CatalogPage> {
               classes: _primary,
               disabled: _busy || data.isLoading,
               onClick: () => _open(<String, dynamic>{}),
-              [Component.text('إضافة سجل')],
+              [Component.text(_addLabel)],
             ),
         ]),
         if (_message.isNotEmpty)
@@ -232,7 +233,7 @@ class _CatalogPageState extends State<CatalogPage> {
               classes: _secondary,
               onClick: () =>
                   ProviderScope.containerOf(context, listen: false).invalidate(catalogListProvider(module)),
-              [Component.text('أعد المحاولة')],
+              [Component.text('إعادة المحاولة')],
             ),
           ])
         else if (!rows.any(_matches))
@@ -249,7 +250,7 @@ class _CatalogPageState extends State<CatalogPage> {
               tbody([
                 for (final row in rows.where(_matches))
                   tr(classes: 'border-b border-surface-container-high/40', [
-                    td(classes: 'p-3 font-bold', [
+                    td(classes: 'p-3 font-bold [overflow-wrap:anywhere]', [
                       div(classes: 'flex items-center gap-2', [
                         _thumbnail(_value(row, stores ? 'logo' : 'image')),
                         Component.text(_value(row, 'name')),
@@ -351,11 +352,13 @@ class _CatalogPageState extends State<CatalogPage> {
 
     return section(key: ValueKey(record), classes: '$_card space-y-4', [
       div(classes: 'flex items-center justify-between gap-2', [
-        h2(classes: 'font-bold text-headline-sm', [Component.text(create ? 'إضافة سجل' : id)]),
+        h2(classes: 'font-bold text-headline-sm [overflow-wrap:anywhere]', [Component.text(create ? _addLabel : _value(record, 'name'))]),
         button(id: 'catalog-close', classes: _secondary, disabled: _busy, onClick: () => _open(null), [
           Component.text('إغلاق'),
         ]),
       ]),
+      if (!canWrite)
+        p(classes: 'text-outline', [Component.text('للعرض فقط · يدير مسؤول المنصة هذه البيانات')]),
       if (store != null)
         p(classes: 'text-on-surface-variant', [
           Component.text(
@@ -370,13 +373,13 @@ class _CatalogPageState extends State<CatalogPage> {
           'submit': (event) {
             event.preventDefault();
             if (canWrite && !_busy) {
-              _perform(save, 'تم حفظ السجل', close: true);
+              _perform(save, 'تم حفظ التغييرات', close: true);
             }
           },
         },
         [
           div(classes: 'grid grid-cols-1 lg:grid-cols-2 gap-4', [
-            if (create) _text('id', 'معرّف السجل', '', required: true, disabled: _busy),
+            if (create) _text('id', 'المعرّف', '', required: true, disabled: _busy),
             for (final field in textFields.entries)
               _text(
                 field.key,
@@ -391,13 +394,13 @@ class _CatalogPageState extends State<CatalogPage> {
                 'false': 'لا',
               }, !canWrite || _busy),
             if (categories)
-              _select('parentId', 'القسم الأب', _value(record, 'parentId'), {
+              _select('parentId', 'القسم الرئيسي', _value(record, 'parentId'), {
                 '': 'قسم رئيسي',
                 for (final row in parents.where((row) => row['id'] != id))
                   row['id'] as String: row['name'] as String,
               }, !canWrite || _busy),
             if (brands && operator.admin)
-              _select('categoryId', 'ربط بقسم', '', {
+              _select('categoryId', 'ربط بتصنيف', '', {
                 '': categoriesLoading
                     ? 'جارٍ تحميل الأقسام…'
                     : categoriesError

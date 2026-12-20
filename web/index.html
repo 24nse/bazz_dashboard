@@ -13,7 +13,7 @@
     }
   </script>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>لوحة التحكم الإدارية | متجر نبض</title>
+  <title>لوحة التحكم الإدارية | BAZZ</title>
   
   <!-- Google Fonts: Cairo, Inter & Plus Jakarta Sans -->
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
@@ -132,6 +132,15 @@
       display: inline-block;
       vertical-align: middle;
       line-height: 1;
+    }
+    /* Leave room for the forms plugin's arrow at the end of RTL fields. */
+    html[dir="rtl"] select {
+      background-position: left 0.5rem center;
+      padding-inline: 0.75rem 2rem;
+      max-width: 100%;
+    }
+    #store-filter {
+      background-image: none;
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;

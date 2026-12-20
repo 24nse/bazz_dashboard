@@ -38,7 +38,7 @@ final ordersProvider = FutureProvider.autoDispose
 const orderAction =
     'h-10 px-5 rounded-full bg-primary text-on-primary font-bold disabled:opacity-50';
 const _field =
-    'h-11 rounded-xl border-surface-container-high bg-surface-container-low focus:ring-primary';
+    'max-w-full h-11 rounded-xl border-surface-container-high bg-surface-container-low focus:ring-primary';
 const _cell = 'py-3.5 px-space-md';
 
 class RecentOrders extends StatefulComponent {
@@ -94,15 +94,15 @@ class _RecentOrdersState extends State<RecentOrders> {
                     'font-headline-sm text-headline-sm font-bold text-on-surface',
                 [
                   Component.text(
-                    full ? 'قائمة الطلبات' : 'أحدث الطلبات المستلمة',
+                    full ? 'قائمة الطلبات' : 'أحدث الطلبات',
                   ),
                 ],
               ),
-              p(classes: 'font-body-sm text-body-sm text-outline', [
+              p(classes: 'font-body-sm text-body-sm text-outline [overflow-wrap:anywhere]', [
                 Component.text(operator.scopeLabel),
               ]),
             ]),
-            div(classes: 'flex flex-wrap items-center gap-2', [
+            div(classes: 'flex max-w-full flex-wrap items-center gap-2', [
               if (full && (operator.admin || operator.stores.length > 1))
                 select(
                   id: 'order-store',
@@ -231,7 +231,7 @@ class _RecentOrdersState extends State<RecentOrders> {
                       'التاريخ والوقت',
                       'القطع',
                       if (operator.admin) 'الإجمالي',
-                      'الحالة',
+                      'حالة الطلب',
                       'الإجراءات',
                     ])
                       th(classes: _cell, [Component.text(name)]),
@@ -253,14 +253,14 @@ class _RecentOrdersState extends State<RecentOrders> {
                           attributes: {'dir': 'ltr'},
                           [Component.text(row['ref'])],
                         ),
-                        td(classes: _cell, [
+                        td(classes: _cell, attributes: {'dir': 'ltr'}, [
                           Component.text(orderTime(row['orderDate'])),
                         ]),
                         td(classes: _cell, [
                           Component.text('${row['quantity']}'),
                         ]),
                         if (operator.admin)
-                          td(classes: _cell, [
+                          td(classes: _cell, attributes: {'dir': 'ltr'}, [
                             Component.text(
                               '${row['totalAmount']} ${row['currency']}',
                             ),

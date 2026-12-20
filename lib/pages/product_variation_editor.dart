@@ -234,8 +234,8 @@ class ProductVariationEditor extends StatelessComponent {
                   for (final heading in [
                     'التركيبة',
                     'SKU',
-                    'السعر',
-                    'سعر التخفيض',
+                    'السعر (ر.س)',
+                    'السعر المخفض (ر.س)',
                     'المخزون',
                     'صورة اختيارية',
                     'الإتاحة',
@@ -250,7 +250,7 @@ class ProductVariationEditor extends StatelessComponent {
                     attributes: {'data-variation-id': row.id},
                     classes: 'border-b border-outline-variant/30',
                     [
-                      td(classes: 'p-2 min-w-28', [Component.text(row.choices.values.join(' / '))]),
+                      td(classes: 'p-2 min-w-28 [overflow-wrap:anywhere]', attributes: {'dir': 'auto'}, [Component.text(row.choices.values.join(' / '))]),
                       td([_input('variation-sku-$index', 'رمز التركيبة', row.sku, (v) => row.sku = v, row)]),
                       td([_input('variation-price-$index', 'السعر', row.price, (v) => row.price = v, row)]),
                       td([
@@ -328,7 +328,7 @@ class ProductVariationEditor extends StatelessComponent {
     id: id,
     type: InputType.text,
     value: value,
-    classes: field,
+    classes: '$field min-w-24',
     disabled: disabled || readOnly || !row.offered,
     attributes: {'aria-label': label, 'dir': 'ltr'},
     onInput: (String text) => change(() => update(text)),

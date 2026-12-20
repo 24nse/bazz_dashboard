@@ -55,7 +55,7 @@ class DashboardPage extends StatelessComponent {
                 ),
             ]),
           ]),
-          div(classes: 'flex flex-wrap items-center gap-3', [
+          div(classes: 'flex max-w-full flex-wrap items-center gap-3', [
             if (operator.admin || operator.stores.length > 1)
               select(
                 id: 'metrics-store',
@@ -129,7 +129,7 @@ class DashboardPage extends StatelessComponent {
           classes: 'grid grid-cols-1 lg:grid-cols-3 gap-space-xl items-start',
           [
             const RecentOrders(),
-            div(classes: 'space-y-space-xl', [
+            div(classes: 'min-w-0 space-y-space-xl', [
               const TopProducts(),
               const QuickActions(),
             ]),

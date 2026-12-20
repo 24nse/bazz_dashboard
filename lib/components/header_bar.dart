@@ -14,45 +14,18 @@ class HeaderBar extends StatelessComponent {
     final period = context.watch(orderPeriodProvider);
     return header(
       classes:
-          'bg-surface-container-lowest px-space-xl py-3.5 shadow-sm flex items-center justify-between z-20 flex-shrink-0',
+          'bg-surface-container-lowest px-space-xl py-3.5 shadow-sm flex items-center justify-between flex-wrap gap-3 z-20 flex-shrink-0',
       [
-        // Greeting & Search Input
-        div(classes: 'flex items-center gap-6 min-w-0', [
-          div(classes: 'min-w-0 max-w-[175px]', [
-            h1(
-              classes:
-                  'font-headline-sm text-headline-sm font-bold text-on-surface truncate',
-              [Component.text(operator.roleLabel)],
-            ),
-            p(
-              id: 'operator-scope',
-              classes: 'font-body-sm text-body-sm text-outline truncate',
-              [Component.text(operator.scopeLabel)],
-            ),
+        div(classes: 'min-w-0 flex-1', [
+          h1(classes: 'font-headline-sm text-headline-sm font-bold text-on-surface', [
+            Component.text(operator.roleLabel),
           ]),
-
-          // Global Search Bar
-          div(classes: 'relative w-80 hidden xl:block', [
-            span(
-              classes:
-                  'material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]',
-              attributes: {'data-icon': 'search'},
-              [Component.text('search')],
-            ),
-            input(
-              classes:
-                  'w-full h-11 pr-11 pl-4 bg-surface-container-low rounded-full border-0 text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all',
-              type: InputType.text,
-              attributes: {
-                'placeholder': 'ابحث برقم الطلب، اسم المنتج، العميل...',
-              },
-            ),
-            span(
-              classes:
-                  'absolute left-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline bg-surface-container-lowest px-1.5 py-0.5 rounded border border-surface-container',
-              [Component.text('⌘K')],
-            ),
-          ]),
+          p(
+            id: 'operator-scope',
+            classes: 'font-body-sm text-body-sm text-outline truncate',
+            attributes: {'title': operator.scopeLabel},
+            [Component.text(operator.scopeLabel)],
+          ),
         ]),
 
         // Actions & Date Range Controls
@@ -70,7 +43,7 @@ class HeaderBar extends StatelessComponent {
                     'title': 'فترة مؤشرات الطلبات في الرئيسية',
                   },
                   classes:
-                      'px-3 py-1.5 rounded-full font-label-sm text-label-sm font-bold transition-all '
+                      'px-2 lg:px-3 py-1.5 rounded-full font-label-sm text-label-sm font-bold transition-all '
                       '${period == choice ? "bg-primary text-on-primary shadow-sm" : "text-outline hover:text-on-surface"}',
                   onClick: () =>
                       context.read(orderPeriodProvider.notifier).select(choice),
@@ -79,50 +52,9 @@ class HeaderBar extends StatelessComponent {
             ],
           ),
 
-          div(
-            classes: 'h-6 w-px bg-surface-container-high hidden sm:block',
-            [],
-          ),
-
-          // Storefront Live Preview Icon Button
           a(
             classes:
-                'w-11 h-11 rounded-full bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors',
-            href: '#',
-            target: Target.blank,
-            attributes: {'title': 'معاينة المتجر المباشر'},
-            [
-              span(
-                classes: 'material-symbols-outlined text-[20px]',
-                attributes: {'data-icon': 'storefront'},
-                [Component.text('storefront')],
-              ),
-            ],
-          ),
-
-          // Notifications with Badge
-          div(classes: 'relative', [
-            button(
-              classes:
-                  'w-11 h-11 rounded-full bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors',
-              [
-                span(
-                  classes: 'material-symbols-outlined text-[22px]',
-                  attributes: {'data-icon': 'notifications'},
-                  [Component.text('notifications')],
-                ),
-              ],
-            ),
-            span(
-              classes:
-                  'absolute top-1 right-1 w-5 h-5 bg-error text-on-error font-label-sm text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-surface-container-lowest',
-              [Component.text('4')],
-            ),
-          ]),
-
-          a(
-            classes:
-                'h-11 px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 transition-all duration-150 active:scale-95',
+                'h-11 px-3 lg:px-5 rounded-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold flex items-center gap-2 shadow-md shadow-primary/20 transition-all duration-150 active:scale-95',
             href: operator.link('./add-product'),
             [
               span(
@@ -130,7 +62,7 @@ class HeaderBar extends StatelessComponent {
                 attributes: {'data-icon': 'add'},
                 [Component.text('add')],
               ),
-              span([Component.text('إضافة منتج جديد')]),
+              span([Component.text('إضافة منتج')]),
             ],
           ),
         ]),

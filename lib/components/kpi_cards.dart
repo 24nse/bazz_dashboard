@@ -83,7 +83,7 @@ class KpiCards extends StatelessComponent {
           [
             div(classes: 'flex items-center justify-between mb-3', [
               span(classes: 'font-label-md text-label-md text-secondary', [
-                Component.text('تنبيه المخزون المنخفض'),
+                Component.text('مخزون منخفض أو نافد'),
               ]),
               div(
                 classes:
@@ -106,17 +106,12 @@ class KpiCards extends StatelessComponent {
                   [Component.text(lowStockCount?.toString() ?? '—')],
                 ),
                 span(classes: 'font-label-sm text-label-sm text-outline', [
-                  Component.text('منتجات'),
+                  Component.text('منتج'),
                 ]),
               ]),
               div(classes: 'flex items-center gap-1.5 mt-2', [
-                span(
-                  classes:
-                      'inline-flex items-center text-on-secondary-container bg-secondary-fixed px-1.5 py-0.5 rounded font-label-sm text-label-sm font-bold',
-                  [Component.text('الآن')],
-                ),
                 span(classes: 'font-body-sm text-[11px] text-outline', [
-                  Component.text('المخزون الحالي'),
+                  Component.text('بحسب آخر تحميل للمنتجات'),
                 ]),
               ]),
             ]),

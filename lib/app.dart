@@ -52,7 +52,7 @@ class _SessionGate extends StatelessComponent {
               routes: [
                 Route(
                   path: '/orders',
-                  title: 'الطلبات والشحنات | متجر نبض',
+                  title: 'الطلبات والشحنات | BAZZ',
                   builder: (context, state) {
                     final ref = state.queryParams['id'];
                     return OrdersPage(key: ValueKey(ref), reference: ref);
@@ -61,22 +61,22 @@ class _SessionGate extends StatelessComponent {
                 for (final catalog in CatalogModule.values)
                   Route(
                     path: '/${catalog.route}',
-                    title: catalog.title,
+                    title: '${catalog.title} | BAZZ',
                     builder: (context, state) => CatalogPage(key: ValueKey(catalog), module: catalog),
                   ),
                 Route(
                   path: '/',
-                  title: 'لوحة التحكم الإدارية | متجر نبض',
+                  title: 'لوحة التحكم الإدارية | BAZZ',
                   builder: (context, state) => const DashboardPage(),
                 ),
                 Route(
                   path: '/products',
-                  title: 'إدارة المنتجات والمخزون | متجر نبض',
+                  title: 'إدارة المنتجات والمخزون | BAZZ',
                   builder: (context, state) => ProductsPage(inventoryId: state.queryParams['inventory']),
                 ),
                 Route(
                   path: '/add-product',
-                  title: 'إضافة منتج جديد | متجر نبض',
+                  title: 'إدارة المنتج | BAZZ',
                   builder: (context, state) {
                     final id = state.queryParams['id'];
                     if (id != null && id.trim().isEmpty) {

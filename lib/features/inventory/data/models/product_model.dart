@@ -441,5 +441,19 @@ class ProductModel {
   bool get isOutOfStock => inventoryStock <= 0;
   bool get isLowStock => inventoryStock > 0 && inventoryStock <= 10;
   double get effectivePrice => (salePrice > 0 && salePrice < price) ? salePrice : price;
+  String get regularPriceLabel => _priceLabel(price);
+
+  static String _priceLabel(double value) {
+    if (!value.isFinite || value < 0) return '—';
+    final formatted = value.toStringAsFixed(2);
+    return '${double.parse(formatted) == value ? formatted : value} ر.س';
+  }
+
+  String get displayPrice {
+    if (isVariable && isOutOfStock) return 'غير متاح';
+    final label = _priceLabel(effectivePrice);
+    return isVariable && label != '—' ? 'يبدأ من $label' : label;
+  }
+
   bool get hasDiscount => salePrice > 0 && salePrice < price;
 }

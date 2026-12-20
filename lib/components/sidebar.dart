@@ -41,10 +41,7 @@ class Sidebar extends StatelessComponent {
           div(classes: 'flex flex-col', [
             div(classes: 'flex items-center gap-2', [
               span(classes: 'font-headline-md text-headline-sm text-on-surface font-bold tracking-tight', [
-                Component.text('متجر نبض'),
-              ]),
-              span(classes: 'bg-primary/10 text-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold', [
-                Component.text('PRO'),
+                Component.text('BAZZ'),
               ]),
             ]),
             span(classes: 'text-on-surface-variant font-label-sm text-label-sm', [
@@ -56,7 +53,7 @@ class Sidebar extends StatelessComponent {
         // Navigation Links
         div(classes: 'flex-1 overflow-y-auto custom-scroll px-space-md py-4 space-y-1', [
           div(classes: 'px-3 pb-2 pt-1 text-[11px] font-bold text-outline uppercase tracking-wider font-label-sm', [
-            Component.text('نظرة عامة وإدارة المتجر'),
+            Component.text('نظرة عامة وإدارة الأعمال'),
           ]),
 
           // Item: Dashboard (Active in MVP)
@@ -78,10 +75,9 @@ class Sidebar extends StatelessComponent {
 
           SideMenuItem(
             feature: AppFeature.productsInventory,
-            title: 'إضافة منتج جديد +',
+            title: 'إضافة منتج جديد',
             icon: 'add_circle',
             href: operator.link('./add-product'),
-            badgeText: 'جديد',
             isSubItem: true,
           ),
 
@@ -133,28 +129,25 @@ class Sidebar extends StatelessComponent {
           // Item: Settings (Hidden in MVP)
           const SideMenuItem(
             feature: AppFeature.storeSettings,
-            title: 'إعدادات المتجر وFirebase',
+            title: 'إعدادات المتجر',
             icon: 'settings',
             href: '#',
           ),
         ]),
 
-        // System Status & Cloud Sync Card
+        // Product list status
         div(classes: 'p-space-md border-t border-surface-container-high/30', [
           div(classes: 'p-3 bg-surface-container-low rounded-xl border border-surface-container flex flex-col gap-2', [
             div(classes: 'flex items-center justify-between', [
               div(classes: 'flex items-center gap-2', [
                 span(classes: 'w-2.5 h-2.5 rounded-full ${inventory.hasError ? "bg-error" : inventory.isLoading ? "bg-outline animate-ping" : "bg-emerald-500"}', []),
                 span(classes: 'font-label-md text-label-md font-bold text-on-surface', [
-                  Component.text('Firebase Sync'),
+                  Component.text('بيانات المنتجات'),
                 ]),
               ]),
-              span(classes: 'font-label-sm text-label-sm ${inventory.hasError ? "text-error bg-error-container" : "text-emerald-600 bg-emerald-50"} font-bold px-2 py-0.5 rounded-md', [
-                Component.text(inventory.isLoading ? 'جارٍ التحميل' : inventory.hasError ? 'تعذر الاتصال' : 'تم التحميل'),
+              span(classes: 'font-label-sm text-label-sm ${inventory.isLoading ? "text-outline" : inventory.hasError ? "text-error bg-error-container" : "text-emerald-600 bg-emerald-50"} font-bold px-2 py-0.5 rounded-md', [
+                Component.text(inventory.isLoading ? 'جارٍ التحميل' : inventory.hasError ? 'تعذر التحميل' : 'تم التحميل'),
               ]),
-            ]),
-            p(classes: 'font-body-sm text-body-sm text-outline', [
-              Component.text('بيانات المنتجات للقراءة فقط.'),
             ]),
           ]),
         ]),
@@ -166,7 +159,7 @@ class Sidebar extends StatelessComponent {
               span(classes: 'material-symbols-outlined', [Component.text('person')]),
             ]),
             div(classes: 'flex flex-col', [
-              span(id: 'operator-email', classes: 'max-w-[158px] truncate font-label-md text-label-md font-bold text-on-surface',
+              span(id: 'operator-email', classes: 'max-w-[150px] truncate font-label-md text-label-md font-bold text-on-surface',
                 attributes: {'dir': 'ltr', 'title': operator.email}, [
                 Component.text(operator.email),
               ]),

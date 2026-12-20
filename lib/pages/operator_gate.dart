@@ -29,7 +29,7 @@ class OperatorGate extends StatelessComponent {
               span(classes: 'material-symbols-outlined bg-primary text-on-primary p-3 rounded-xl', [
                 Component.text('shopping_bag'),
               ]),
-              h1(classes: 'text-headline-sm font-headline-sm font-bold', [Component.text('متجر نبض')]),
+              h1(classes: 'text-headline-sm font-headline-sm font-bold', [Component.text('BAZZ')]),
             ]),
             if (session.message != null)
               p(
