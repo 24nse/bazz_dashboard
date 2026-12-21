@@ -1,4 +1,14 @@
-# Current state · Phase 17.1 — Dashboard commercial readiness
+# Current state · Phase 17.3.1 — Professional demo dataset
+
+**PASS in isolation · 21 December 2026 · Production BLOCKED**
+
+[Completion report](../PHASE_17_3_1_COMPLETION_REPORT.md) · [Private manifest](../.build/phase_17_3_1/handoff/manifest.json) · [Restore guide](../.build/phase_17_3_1/handoff/RESTORE.md) · [Chrome evidence](../.build/phase_17_3_1/evidence/create-browser.json)
+
+The compiled Dashboard published a separate synthetic catalog through Chrome. Three owners each manage six products. All 18 products, 45 variations, 273 units, 51 opening movements, 60 Storage images and 21 local assets survived a fresh isolated import. All 123 Firestore documents matched before and after restore. Orders remain empty. The Phase 16.3 reference is unchanged.
+
+Keep the ignored handoff private. Use a copy and preserve loopback image routing on 9199 and 19442. All task services are stopped. Phase 17.2 is an inherited isolated PASS. Phase 17.3.2 awaits separate authorization. Checkout, delivery pricing, production access and deployment remain disabled or unauthorized.
+
+## Phase 17.1 · inherited Dashboard commercial readiness
 
 **PASS in isolation · 20 December 2026 · Production BLOCKED**
 
@@ -8,7 +18,7 @@ The compiled BAZZ dashboard passed focused Chrome acceptance for the administrat
 
 A private copy of the Phase 16.3 handoff retained all 40 documents and the expected canonical digest before and after acceptance. The parent and both store orders remained delivered, COD pending at SAR 270. Stock, seven movements, ten fulfillment events and original images were unchanged. Task services are stopped. Keep the ignored `.build/phase_17_1/` evidence and protected material private.
 
-Phase 16 end-to-end acceptance is inherited. Phase 17.2 awaits a separate decision. No production checkout, deployment or release is authorized.
+Phase 16 end-to-end acceptance is inherited. No production checkout, deployment or release is authorized.
 
 ## Phase 16.3 · inherited dashboard fulfillment acceptance
 
